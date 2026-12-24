@@ -1,0 +1,2852 @@
+{
+ "format": 2,
+ "presets": [
+  {
+   "id": "polished_gold",
+   "name": "Polished Gold",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#FFCB63",
+    "Color B": "#5A3A14",
+    "Roughness": 0.1,
+    "Detail": 0.35,
+    "Scratches": 0.1
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#FFE3A0"
+   }
+  },
+  {
+   "id": "brushed_gold",
+   "name": "Brushed Gold",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#F7C566",
+    "Color B": "#5A3A14",
+    "Roughness": 0.3,
+    "Brushed": 0.8,
+    "Scratches": 0.1
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#FFE3A0"
+   }
+  },
+  {
+   "id": "polished_silver",
+   "name": "Polished Silver",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#F8F5EE",
+    "Color B": "#2C2722",
+    "Roughness": 0.08,
+    "Detail": 0.4,
+    "Scratches": 0.2,
+    "Tarnish": 0.12
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#FFFFFF"
+   }
+  },
+  {
+   "id": "hammered_silver",
+   "name": "Hammered Silver",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#F4F1EA",
+    "Color B": "#221E1A",
+    "Roughness": 0.16,
+    "Hammered": 1,
+    "Bump": 0.8,
+    "Scratches": 0.1
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE",
+    "Grime": 0.5
+   }
+  },
+  {
+   "id": "brushed_steel",
+   "name": "Brushed Steel",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#C6C8CB",
+    "Color B": "#4B3322",
+    "Roughness": 0.32,
+    "Brushed": 1,
+    "Scratches": 0.2
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE"
+   }
+  },
+  {
+   "id": "hammered_copper",
+   "name": "Hammered Copper",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#F2A07B",
+    "Color B": "#3E2416",
+    "Roughness": 0.2,
+    "Hammered": 1,
+    "Bump": 0.8,
+    "Tarnish": 0.22
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#FFC2A0",
+    "Grime": 0.4
+   }
+  },
+  {
+   "id": "aged_bronze",
+   "name": "Aged Bronze",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#B98A4E",
+    "Color B": "#4F8A78",
+    "Roughness": 0.38,
+    "Tarnish": 0.58,
+    "Detail": 0.7,
+    "Hammered": 0.2
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#E0B36C",
+    "Edge Wear": 0.6,
+    "Grime": 0.6
+   }
+  },
+  {
+   "id": "gunmetal",
+   "name": "Gunmetal",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#5C6066",
+    "Color B": "#1A1A1C",
+    "Roughness": 0.36,
+    "Scratches": 0.5,
+    "Detail": 0.6
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE",
+    "Edge Wear": 0.55
+   }
+  },
+  {
+   "id": "rusted_iron",
+   "name": "Rusted Iron",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#8B8782",
+    "Color B": "#9A4A1C",
+    "Roughness": 0.45,
+    "Tarnish": 0.82,
+    "Detail": 0.9,
+    "Bump": 0.8
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE",
+    "Edge Wear": 0.35,
+    "Dust": 0.15,
+    "Dust Color": "#8A6244"
+   }
+  },
+  {
+   "id": "natural_oak",
+   "name": "Natural Oak",
+   "generator": "WOOD",
+   "inputs": {
+    "Color A": "#D2A872",
+    "Color B": "#A0713F",
+    "Color C": "#4A2E18",
+    "Roughness": 0.55,
+    "Fibers": 0.6,
+    "Knots": 0.15
+   },
+   "weathering": {}
+  },
+  {
+   "id": "walnut",
+   "name": "Walnut",
+   "generator": "WOOD",
+   "inputs": {
+    "Color A": "#8A5E3D",
+    "Color B": "#4C2F1D",
+    "Color C": "#1C100A",
+    "Roughness": 0.45,
+    "Fibers": 0.55,
+    "Knots": 0.2,
+    "Ring Density": 1.3,
+    "Varnish": 0.25
+   },
+   "weathering": {}
+  },
+  {
+   "id": "knotty_pine",
+   "name": "Knotty Pine",
+   "generator": "WOOD",
+   "inputs": {
+    "Color A": "#EBC88F",
+    "Color B": "#C98F4F",
+    "Color C": "#5C3014",
+    "Roughness": 0.55,
+    "Fibers": 0.3,
+    "Knots": 0.75,
+    "Ring Density": 0.9
+   },
+   "weathering": {}
+  },
+  {
+   "id": "varnished_cherry",
+   "name": "Varnished Cherry",
+   "generator": "WOOD",
+   "inputs": {
+    "Color A": "#B4683C",
+    "Color B": "#7C3A1E",
+    "Color C": "#33130A",
+    "Roughness": 0.4,
+    "Fibers": 0.35,
+    "Knots": 0.1,
+    "Varnish": 1,
+    "Bump": 0.2,
+    "Ring Density": 1.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "ebony",
+   "name": "Ebony",
+   "generator": "WOOD",
+   "inputs": {
+    "Color A": "#3F332C",
+    "Color B": "#1B1411",
+    "Color C": "#070505",
+    "Roughness": 0.35,
+    "Fibers": 0.5,
+    "Knots": 0.0,
+    "Ring Density": 1.8,
+    "Varnish": 0.5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "weathered_barn",
+   "name": "Weathered Barn",
+   "generator": "WOOD",
+   "inputs": {
+    "Color A": "#A59E92",
+    "Color B": "#6A625A",
+    "Color C": "#231E1A",
+    "Roughness": 0.85,
+    "Detail": 0.9,
+    "Fibers": 1,
+    "Knots": 0.4,
+    "Bump": 1
+   },
+   "weathering": {
+    "Edge Wear": 0.5,
+    "Edge Color": "#B79B78",
+    "Grime": 0.6,
+    "Dust": 0.2
+   }
+  },
+  {
+   "id": "grey_granite",
+   "name": "Grey Granite",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#C9C4BD",
+    "Color B": "#8D8882",
+    "Color C": "#1E1D1D",
+    "Roughness": 0.35,
+    "Grains": 1,
+    "Cracks": 0.0,
+    "Polish": 0.8,
+    "Scale": 1.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "red_granite",
+   "name": "Red Granite",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#B9705A",
+    "Color B": "#8C4A3C",
+    "Color C": "#1F1817",
+    "Roughness": 0.35,
+    "Grains": 1,
+    "Cracks": 0.0,
+    "Polish": 0.8,
+    "Scale": 1.1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "white_marble",
+   "name": "White Marble",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#F1EFEC",
+    "Color B": "#CFCDCB",
+    "Color C": "#6C6F75",
+    "Roughness": 0.15,
+    "Veins": 0.8,
+    "Cracks": 0.0,
+    "Polish": 1,
+    "Detail": 0.4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "black_marble",
+   "name": "Black Marble",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#121214",
+    "Color B": "#24242A",
+    "Color C": "#D8C9A8",
+    "Roughness": 0.12,
+    "Veins": 0.9,
+    "Cracks": 0.0,
+    "Polish": 1,
+    "Detail": 0.4,
+    "Seed": 12
+   },
+   "weathering": {}
+  },
+  {
+   "id": "sandstone",
+   "name": "Sandstone",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#DDB98A",
+    "Color B": "#A96F45",
+    "Color C": "#4F2F1C",
+    "Roughness": 0.9,
+    "Strata": 1,
+    "Cracks": 0.15,
+    "Detail": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "layered_slate",
+   "name": "Layered Slate",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#5D666D",
+    "Color B": "#343A40",
+    "Color C": "#121416",
+    "Roughness": 0.6,
+    "Strata": 0.8,
+    "Cracks": 0.3,
+    "Detail": 0.7,
+    "Scale": 1.5
+   },
+   "weathering": {
+    "Edge Wear": 0.4,
+    "Edge Color": "#8C959B"
+   }
+  },
+  {
+   "id": "cracked_basalt",
+   "name": "Cracked Basalt",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#55524F",
+    "Color B": "#2E2C2B",
+    "Color C": "#080808",
+    "Roughness": 0.8,
+    "Cracks": 0.95,
+    "Detail": 0.8,
+    "Bump": 0.9,
+    "Scale": 1.4
+   },
+   "weathering": {
+    "Dust": 0.15
+   }
+  },
+  {
+   "id": "mossy_boulder",
+   "name": "Mossy Boulder",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#8B867C",
+    "Color B": "#5B574F",
+    "Color C": "#1E1C18",
+    "Roughness": 0.85,
+    "Cracks": 0.5,
+    "Detail": 0.9,
+    "Bump": 1
+   },
+   "weathering": {
+    "Dust": 0.65,
+    "Dust Color": "#4F6127",
+    "Grime": 0.5,
+    "Wear Scale": 3.0
+   }
+  },
+  {
+   "id": "clear_glass",
+   "name": "Clear Glass",
+   "generator": "GLASS",
+   "inputs": {
+    "Color A": "#FFFFFF",
+    "Smudges": 0.0
+   },
+   "weathering": {}
+  },
+  {
+   "id": "frosted_glass",
+   "name": "Frosted Glass",
+   "generator": "GLASS",
+   "inputs": {
+    "Color A": "#F4FAFB",
+    "Color B": "#F2F6F7",
+    "Frost": 0.75,
+    "Smudges": 0.0,
+    "Detail": 0.15
+   },
+   "weathering": {}
+  },
+  {
+   "id": "etched_glass",
+   "name": "Etched Glass",
+   "generator": "GLASS",
+   "inputs": {
+    "Color A": "#F4FAFB",
+    "Color B": "#E4ECEE",
+    "Frost": 0.9,
+    "Frost Patches": 1,
+    "Scale": 1.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "amber_glass",
+   "name": "Amber Glass",
+   "generator": "GLASS",
+   "inputs": {
+    "Color A": "#F2A23A",
+    "Roughness": 0.02,
+    "Ripples": 0.15,
+    "Coat": 0.5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "bottle_green",
+   "name": "Bottle Green",
+   "generator": "GLASS",
+   "inputs": {
+    "Color A": "#5FAE6E",
+    "Roughness": 0.03,
+    "Ripples": 0.35,
+    "Smudges": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "cobalt_rippled",
+   "name": "Cobalt Rippled",
+   "generator": "GLASS",
+   "inputs": {
+    "Color A": "#4F7FE8",
+    "Ripples": 1,
+    "Bump": 0.8,
+    "Coat": 0.5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "dusty_window",
+   "name": "Dusty Window",
+   "generator": "GLASS",
+   "inputs": {
+    "Color A": "#EAF3F0",
+    "Smudges": 1,
+    "Detail": 0.8,
+    "Roughness": 0.05
+   },
+   "weathering": {
+    "Dust": 0.45,
+    "Grime": 0.5
+   }
+  },
+  {
+   "id": "clear_glass_card",
+   "name": "Clear Glass Card",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#EAF3FF",
+    "Color B": "#F4F0FF",
+    "Color C": "#FFFFFF",
+    "Tint": 0.5,
+    "Roughness": 0.0,
+    "Edge Light": 0.35,
+    "Edge Width": 0.15,
+    "Coat": 1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "frosted_glass_card",
+   "name": "Frosted Glass Card",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#DCE9FF",
+    "Color B": "#EDE4FF",
+    "Color C": "#FFFFFF",
+    "Tint": 0.7,
+    "Frost": 0.55,
+    "Edge Light": 0.45,
+    "Edge Width": 0.2,
+    "Coat": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "aurora_glass",
+   "name": "Aurora Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#2E6BFF",
+    "Color B": "#A84DFF",
+    "Color C": "#FF7A9E",
+    "Flow": 0.7,
+    "Frost": 0.3,
+    "Inner Light": 0.28,
+    "Edge Light": 0.35,
+    "Coat": 1,
+    "Speed": 0.5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "sunrise_glass",
+   "name": "Sunrise Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#FF5A36",
+    "Color B": "#FF9E5E",
+    "Color C": "#B36BFF",
+    "Flow": 0.5,
+    "Frost": 0.25,
+    "Inner Light": 0.25,
+    "Edge Light": 0.3,
+    "Coat": 1,
+    "Seed": 4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "ocean_glass",
+   "name": "Ocean Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#0A4DFF",
+    "Color B": "#17B8E8",
+    "Color C": "#A4F5D8",
+    "Flow": 0.55,
+    "Frost": 0.2,
+    "Inner Light": 0.22,
+    "Edge Light": 0.3,
+    "Coat": 1,
+    "Seed": 2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "pearl_glass",
+   "name": "Pearl Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#FFFFFF",
+    "Color B": "#F3E9FF",
+    "Color C": "#E4F6FF",
+    "Tint": 0.8,
+    "Milky": 0.25,
+    "Rainbow": 1,
+    "Roughness": 0.04,
+    "Edge Light": 0.2,
+    "Coat": 0.0,
+    "IOR": 1.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "soap_film",
+   "name": "Soap Film",
+   "generator": "MOTION",
+   "inputs": {
+    "Tint": 0.0,
+    "Rainbow": 1,
+    "Roughness": 0.0,
+    "Edge Light": 0.12,
+    "Edge Width": 0.3,
+    "Coat": 0.0,
+    "Flow": 1,
+    "Detail": 0.8,
+    "IOR": 1.2,
+    "Speed": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "fluted_glass",
+   "name": "Fluted Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#EFF6FF",
+    "Color B": "#FFFFFF",
+    "Color C": "#EFF6FF",
+    "Tint": 0.6,
+    "Ribs": 1,
+    "Rib Size": 0.14,
+    "Bump": 0.5,
+    "Roughness": 0.03,
+    "Edge Light": 0.15,
+    "Coat": 0.5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "fluted_violet",
+   "name": "Fluted Violet",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#4B2BFF",
+    "Color B": "#A06BFF",
+    "Color C": "#FFB3DA",
+    "Ribs": 1,
+    "Rib Size": 0.14,
+    "Bump": 0.5,
+    "Roughness": 0.08,
+    "Inner Light": 0.25,
+    "Edge Light": 0.2,
+    "Coat": 0.5,
+    "Flow": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "dotted_red_acrylic",
+   "name": "Dotted Red Acrylic",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#FF2E1F",
+    "Color B": "#FF5A3C",
+    "Color C": "#E01848",
+    "Milky": 0.35,
+    "Dots": 1,
+    "Line Size": 0.07,
+    "Color D": "#FFD9CF",
+    "Roughness": 0.1,
+    "Inner Light": 0.15,
+    "Edge Light": 0.15,
+    "Coat": 1,
+    "Flow": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "dotted_violet_acrylic",
+   "name": "Dotted Violet Acrylic",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#5A1FE0",
+    "Color B": "#7B3BFF",
+    "Color C": "#3A63FF",
+    "Milky": 0.35,
+    "Dots": 1,
+    "Line Size": 0.07,
+    "Color D": "#CDBBFF",
+    "Roughness": 0.1,
+    "Inner Light": 0.15,
+    "Edge Light": 0.15,
+    "Coat": 1,
+    "Flow": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "soft_peach_gradient",
+   "name": "Soft Peach Gradient",
+   "generator": "MOTION",
+   "inputs": {
+    "Milky": 1,
+    "Roughness": 0.42,
+    "Edge Light": 0.0,
+    "Coat": 0.25,
+    "Speckles": 0.4,
+    "Detail": 0.3,
+    "Color A": "#FF6A3D",
+    "Color B": "#FFB38A",
+    "Color C": "#E9A6FF",
+    "Flow": 0.25
+   },
+   "weathering": {}
+  },
+  {
+   "id": "soft_lilac_gradient",
+   "name": "Soft Lilac Gradient",
+   "generator": "MOTION",
+   "inputs": {
+    "Milky": 1,
+    "Roughness": 0.42,
+    "Edge Light": 0.0,
+    "Coat": 0.25,
+    "Speckles": 0.4,
+    "Detail": 0.3,
+    "Color A": "#5B3DF5",
+    "Color B": "#A995FF",
+    "Color C": "#FFB7E0",
+    "Flow": 0.25,
+    "Seed": 3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "soft_lime_gradient",
+   "name": "Soft Lime Gradient",
+   "generator": "MOTION",
+   "inputs": {
+    "Milky": 1,
+    "Roughness": 0.42,
+    "Edge Light": 0.0,
+    "Coat": 0.25,
+    "Speckles": 0.4,
+    "Detail": 0.3,
+    "Color A": "#2FBF71",
+    "Color B": "#B7F25C",
+    "Color C": "#F4FFB8",
+    "Flow": 0.25,
+    "Seed": 5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "soft_sky_gradient",
+   "name": "Soft Sky Gradient",
+   "generator": "MOTION",
+   "inputs": {
+    "Milky": 1,
+    "Roughness": 0.42,
+    "Edge Light": 0.0,
+    "Coat": 0.25,
+    "Speckles": 0.4,
+    "Detail": 0.3,
+    "Color A": "#2A6BFF",
+    "Color B": "#8CC0FF",
+    "Color C": "#F0F7FF",
+    "Flow": 0.25,
+    "Seed": 6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "clean_white",
+   "name": "Clean White",
+   "generator": "MOTION",
+   "inputs": {
+    "Milky": 1,
+    "Roughness": 0.5,
+    "Edge Light": 0.0,
+    "Coat": 0.25,
+    "Speckles": 0.1,
+    "Detail": 0.3,
+    "Color A": "#F4F5F8",
+    "Color B": "#FFFFFF",
+    "Color C": "#ECEEF6"
+   },
+   "weathering": {}
+  },
+  {
+   "id": "news_blue_glass",
+   "name": "News Blue Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#031A5C",
+    "Color B": "#0B4FD6",
+    "Color C": "#3FA9FF",
+    "Color D": "#CFE8FF",
+    "Flow": 0.15,
+    "Milky": 0.3,
+    "Inner Light": 0.25,
+    "Edge Light": 1.2,
+    "Edge Width": 0.3,
+    "Sweep": 1.5,
+    "Sweep Width": 0.2,
+    "Lines": 0.35,
+    "Line Size": 0.04,
+    "Coat": 1,
+    "Speed": 0.5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "breaking_red_glass",
+   "name": "Breaking Red Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#4A0006",
+    "Color B": "#C40A18",
+    "Color C": "#FF4A3C",
+    "Color D": "#FFD8CF",
+    "Flow": 0.15,
+    "Milky": 0.3,
+    "Inner Light": 0.3,
+    "Edge Light": 1.2,
+    "Edge Width": 0.3,
+    "Sweep": 1.5,
+    "Sweep Width": 0.2,
+    "Lines": 0.35,
+    "Line Size": 0.04,
+    "Coat": 1,
+    "Speed": 0.5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "sports_energy_glass",
+   "name": "Sports Energy Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#00D46A",
+    "Color B": "#0A7BFF",
+    "Color C": "#0B1E6B",
+    "Color D": "#E6FFF4",
+    "Flow": 0.35,
+    "Milky": 0.2,
+    "Inner Light": 0.4,
+    "Edge Light": 1.4,
+    "Edge Width": 0.35,
+    "Sweep": 2.5,
+    "Sweep Width": 0.12,
+    "Ribs": 0.5,
+    "Rib Size": 0.3,
+    "Coat": 1,
+    "Speed": 1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "golden_award_glass",
+   "name": "Golden Award Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#5C2E00",
+    "Color B": "#E09A1A",
+    "Color C": "#FFE7A3",
+    "Color D": "#FFF3CF",
+    "Flow": 0.3,
+    "Milky": 0.15,
+    "Inner Light": 0.3,
+    "Edge Light": 1.3,
+    "Edge Width": 0.3,
+    "Sweep": 2,
+    "Sweep Width": 0.15,
+    "Coat": 1,
+    "Speed": 0.4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "dark_studio_glass",
+   "name": "Dark Studio Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#05070D",
+    "Color B": "#0E1626",
+    "Color C": "#1B2B4A",
+    "Color D": "#7FB7FF",
+    "Milky": 0.6,
+    "Edge Light": 1.6,
+    "Edge Width": 0.2,
+    "Sweep": 0.6,
+    "Sweep Width": 0.35,
+    "Coat": 1,
+    "Roughness": 0.08
+   },
+   "weathering": {}
+  },
+  {
+   "id": "neon_edge_glass",
+   "name": "Neon Edge Glass",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#16052E",
+    "Color B": "#2A0A52",
+    "Color C": "#10204F",
+    "Color D": "#FF3DF2",
+    "Milky": 0.3,
+    "Edge Light": 4,
+    "Edge Width": 0.3,
+    "Coat": 1,
+    "Roughness": 0.04
+   },
+   "weathering": {}
+  },
+  {
+   "id": "hologram",
+   "name": "Hologram",
+   "generator": "MOTION",
+   "inputs": {
+    "Color A": "#0AA6FF",
+    "Color B": "#4DF0FF",
+    "Color C": "#8A7BFF",
+    "Color D": "#D8FBFF",
+    "Inner Light": 0.6,
+    "Edge Light": 1.5,
+    "Edge Width": 0.5,
+    "Lines": 1,
+    "Line Size": 0.05,
+    "Sweep": 1,
+    "Sweep Width": 0.3,
+    "Coat": 0.0,
+    "IOR": 1.05,
+    "Speed": 1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "clear_ice",
+   "name": "Clear Ice",
+   "generator": "ICE",
+   "inputs": {
+    "Color A": "#F4FBFF",
+    "Cracks": 0.12,
+    "Bubbles": 0.1,
+    "Cloudiness": 0.0,
+    "Melt": 0.5,
+    "Roughness": 0.01
+   },
+   "weathering": {}
+  },
+  {
+   "id": "cracked_ice",
+   "name": "Cracked Ice",
+   "generator": "ICE",
+   "inputs": {
+    "Color A": "#DDF1FA",
+    "Cracks": 0.85,
+    "Bubbles": 0.3,
+    "Cloudiness": 0.15,
+    "Melt": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "freezer_ice_cube",
+   "name": "Freezer Ice Cube",
+   "generator": "ICE",
+   "inputs": {
+    "Color A": "#EDF8FD",
+    "Color B": "#E6F1F6",
+    "Cracks": 0.35,
+    "Bubbles": 0.7,
+    "Cloudiness": 0.6,
+    "Melt": 0.45
+   },
+   "weathering": {}
+  },
+  {
+   "id": "glacier_blue",
+   "name": "Glacier Blue",
+   "generator": "ICE",
+   "inputs": {
+    "Color A": "#6CC3E8",
+    "Color B": "#A9DDF0",
+    "Cracks": 0.5,
+    "Bubbles": 0.2,
+    "Cloudiness": 0.45,
+    "Melt": 0.6,
+    "Scale": 0.8,
+    "Roughness": 0.08
+   },
+   "weathering": {}
+  },
+  {
+   "id": "frozen_lake",
+   "name": "Frozen Lake",
+   "generator": "ICE",
+   "inputs": {
+    "Color A": "#3E8CA3",
+    "Color B": "#2C6C82",
+    "Cracks": 0.95,
+    "Bubbles": 0.6,
+    "Cloudiness": 0.35,
+    "Melt": 0.1,
+    "Scale": 0.7
+   },
+   "weathering": {}
+  },
+  {
+   "id": "black_ice",
+   "name": "Black Ice",
+   "generator": "ICE",
+   "inputs": {
+    "Color A": "#16242C",
+    "Color B": "#22343E",
+    "Cracks": 0.55,
+    "Bubbles": 0.25,
+    "Cloudiness": 0.3,
+    "Melt": 0.25,
+    "Roughness": 0.02
+   },
+   "weathering": {}
+  },
+  {
+   "id": "frosted_over",
+   "name": "Frosted Over",
+   "generator": "ICE",
+   "inputs": {
+    "Color A": "#CFE9F5",
+    "Cracks": 0.2,
+    "Bubbles": 0.1,
+    "Cloudiness": 0.2,
+    "Frost": 0.7,
+    "Melt": 0.15,
+    "Detail": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "snowy_ice",
+   "name": "Snowy Ice",
+   "generator": "ICE",
+   "inputs": {
+    "Color A": "#A8D8EA",
+    "Color B": "#CFE6EF",
+    "Cracks": 0.5,
+    "Cloudiness": 0.5,
+    "Frost": 0.3,
+    "Melt": 0.3,
+    "Detail": 0.7
+   },
+   "weathering": {
+    "Dust": 0.6,
+    "Dust Color": "#F3F8FC",
+    "Wear Scale": 2.5
+   }
+  },
+  {
+   "id": "still_water",
+   "name": "Still Water",
+   "generator": "WATER",
+   "inputs": {
+    "Color A": "#EAF8FC",
+    "Waves": 0.12,
+    "Ripples": 0.05,
+    "Chop": 0.0,
+    "Speed": 0.4,
+    "Roughness": 0.0
+   },
+   "weathering": {}
+  },
+  {
+   "id": "rippling_water",
+   "name": "Rippling Water",
+   "generator": "WATER",
+   "inputs": {
+    "Color A": "#D3F0F7",
+    "Waves": 0.45,
+    "Ripples": 0.6,
+    "Chop": 0.15,
+    "Speed": 0.8,
+    "Roughness": 0.0
+   },
+   "weathering": {}
+  },
+  {
+   "id": "sunny_pool",
+   "name": "Sunny Pool",
+   "generator": "WATER",
+   "inputs": {
+    "Color A": "#5CD3E6",
+    "Color B": "#1593B5",
+    "Color C": "#EFFFFF",
+    "Depth": 0.55,
+    "Waves": 0.3,
+    "Ripples": 0.3,
+    "Light Lines": 0.9,
+    "Speed": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "tropical_lagoon",
+   "name": "Tropical Lagoon",
+   "generator": "WATER",
+   "inputs": {
+    "Color A": "#58E0CF",
+    "Color B": "#0A7F98",
+    "Depth": 0.7,
+    "Waves": 0.35,
+    "Ripples": 0.4,
+    "Chop": 0.2,
+    "Light Lines": 0.25,
+    "Speed": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "deep_ocean",
+   "name": "Deep Ocean",
+   "generator": "WATER",
+   "inputs": {
+    "Color A": "#2A7F9C",
+    "Color B": "#04202F",
+    "Depth": 1,
+    "Waves": 0.75,
+    "Ripples": 0.6,
+    "Chop": 0.5,
+    "Foam": 0.3,
+    "Speed": 0.7,
+    "Detail": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "stormy_sea",
+   "name": "Stormy Sea",
+   "generator": "WATER",
+   "inputs": {
+    "Color A": "#3F6B74",
+    "Color B": "#0A1C22",
+    "Depth": 1,
+    "Waves": 1,
+    "Ripples": 0.8,
+    "Chop": 0.85,
+    "Foam": 0.7,
+    "Speed": 1.2,
+    "Detail": 1,
+    "Bump": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "muddy_river",
+   "name": "Muddy River",
+   "generator": "WATER",
+   "inputs": {
+    "Color A": "#A98B5C",
+    "Color B": "#4A3A20",
+    "Depth": 0.8,
+    "Waves": 0.5,
+    "Ripples": 0.8,
+    "Chop": 0.1,
+    "Speed": 1,
+    "Roughness": 0.06
+   },
+   "weathering": {}
+  },
+  {
+   "id": "drops_on_glass",
+   "name": "Drops on Glass",
+   "generator": "WATER",
+   "inputs": {
+    "Color A": "#F6FBFD",
+    "Waves": 0.0,
+    "Ripples": 0.0,
+    "Drops": 1,
+    "Drop Size": 0.12,
+    "Roughness": 0.3,
+    "IOR": 1.4,
+    "Bump": 1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "morning_mist",
+   "name": "Morning Mist",
+   "generator": "FOG",
+   "inputs": {
+    "Color A": "#DDE6EC",
+    "Color B": "#B4C3CE",
+    "Density": 4,
+    "Patches": 0.35,
+    "Swirl": 0.2,
+    "Settle": 0.25,
+    "Soft Edges": 0.7,
+    "Speed": 0.4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "thick_fog",
+   "name": "Thick Fog",
+   "generator": "FOG",
+   "inputs": {
+    "Color A": "#D5D9DC",
+    "Color B": "#B9C0C5",
+    "Density": 6,
+    "Patches": 0.1,
+    "Swirl": 0.1,
+    "Soft Edges": 0.5,
+    "Speed": 0.3,
+    "Detail": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "ground_fog",
+   "name": "Ground Fog",
+   "generator": "FOG",
+   "inputs": {
+    "Color A": "#E4ECF2",
+    "Color B": "#9FB3C4",
+    "Density": 14,
+    "Patches": 0.5,
+    "Swirl": 0.4,
+    "Settle": 0.8,
+    "Soft Edges": 0.5,
+    "Speed": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "white_cloud",
+   "name": "White Cloud",
+   "generator": "FOG",
+   "inputs": {
+    "Color A": "#FFFFFF",
+    "Color B": "#FFFFFF",
+    "Density": 45,
+    "Patches": 0.85,
+    "Swirl": 0.25,
+    "Round": 1,
+    "Soft Edges": 0.35,
+    "Detail": 0.9,
+    "Light Beams": 0.35,
+    "Speed": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "grey_smoke",
+   "name": "Grey Smoke",
+   "generator": "FOG",
+   "inputs": {
+    "Round": 0.5,
+    "Color A": "#8A8A8D",
+    "Color B": "#5C5C60",
+    "Density": 16,
+    "Patches": 0.85,
+    "Swirl": 0.9,
+    "Soft Edges": 0.6,
+    "Detail": 0.8,
+    "Speed": 1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "stage_haze",
+   "name": "Stage Haze",
+   "generator": "FOG",
+   "inputs": {
+    "Color A": "#E6EAF2",
+    "Color B": "#E6EAF2",
+    "Density": 0.5,
+    "Patches": 0.15,
+    "Swirl": 0.2,
+    "Soft Edges": 0.3,
+    "Light Beams": 0.6,
+    "Speed": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "neon_haze",
+   "name": "Neon Haze",
+   "generator": "FOG",
+   "inputs": {
+    "Round": 0.7,
+    "Color A": "#FF3DB4",
+    "Color B": "#3D6BFF",
+    "Density": 6,
+    "Patches": 0.65,
+    "Swirl": 0.7,
+    "Soft Edges": 0.7,
+    "Glow": 0.12,
+    "Speed": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "dusty_air",
+   "name": "Dusty Air",
+   "generator": "FOG",
+   "inputs": {
+    "Color A": "#C9A473",
+    "Color B": "#8F6E45",
+    "Density": 5,
+    "Patches": 0.45,
+    "Swirl": 0.5,
+    "Settle": 0.2,
+    "Soft Edges": 0.6,
+    "Speed": 0.5,
+    "Detail": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "woodland",
+   "name": "Woodland",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#8E8A5C",
+    "Color B": "#4B5A2E",
+    "Color C": "#5E4228",
+    "Color D": "#1C1D16",
+    "Cover B": 0.55,
+    "Cover C": 0.42,
+    "Cover D": 0.32
+   },
+   "weathering": {}
+  },
+  {
+   "id": "desert",
+   "name": "Desert",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#D6BF95",
+    "Color B": "#B4926A",
+    "Color C": "#8A6A4A",
+    "Color D": "#EADBBB",
+    "Cover B": 0.5,
+    "Cover C": 0.33,
+    "Cover D": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "arctic",
+   "name": "Arctic",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#EEF1F2",
+    "Color B": "#C3CBD0",
+    "Color C": "#8E999F",
+    "Color D": "#5A646B",
+    "Cover B": 0.5,
+    "Cover C": 0.36,
+    "Cover D": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "digital_forest",
+   "name": "Digital Forest",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#CEC498",
+    "Color B": "#6F7B4C",
+    "Color C": "#4A5631",
+    "Color D": "#262B1C",
+    "Cover B": 0.55,
+    "Cover C": 0.42,
+    "Cover D": 0.3,
+    "Digital": 1,
+    "Detail": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "digital_urban",
+   "name": "Digital Urban",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#C9CBCC",
+    "Color B": "#8B8E91",
+    "Color C": "#54585C",
+    "Color D": "#1F2123",
+    "Cover B": 0.52,
+    "Cover C": 0.42,
+    "Cover D": 0.28,
+    "Digital": 1,
+    "Detail": 0.6,
+    "Seed": 4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "digital_navy",
+   "name": "Digital Navy",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#7485A3",
+    "Color B": "#3F5070",
+    "Color C": "#25314A",
+    "Color D": "#10151F",
+    "Cover B": 0.55,
+    "Cover C": 0.42,
+    "Cover D": 0.3,
+    "Digital": 1,
+    "Detail": 0.6,
+    "Seed": 9
+   },
+   "weathering": {}
+  },
+  {
+   "id": "tiger_stripe",
+   "name": "Tiger Stripe",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#A39A68",
+    "Color B": "#56663A",
+    "Color C": "#5B4229",
+    "Color D": "#15160F",
+    "Cover B": 0.5,
+    "Cover C": 0.35,
+    "Cover D": 0.48,
+    "Stripes": 1,
+    "Detail": 0.4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "woodland_digital",
+   "name": "Woodland Digital",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#8A9466",
+    "Color B": "#5E6B3D",
+    "Color C": "#6E5638",
+    "Color D": "#3B4428",
+    "Color E": "#1D1E17",
+    "Cover B": 0.52,
+    "Cover C": 0.36,
+    "Cover D": 0.36,
+    "Cover E": 0.24,
+    "Digital": 1,
+    "Speckle": 0.5,
+    "Detail": 0.5,
+    "Seed": 11
+   },
+   "weathering": {}
+  },
+  {
+   "id": "desert_digital",
+   "name": "Desert Digital",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#D9C59D",
+    "Color B": "#C2A77A",
+    "Color C": "#9E8461",
+    "Color D": "#6E5B44",
+    "Color E": "#EADBBB",
+    "Cover B": 0.5,
+    "Cover C": 0.36,
+    "Cover D": 0.26,
+    "Cover E": 0.2,
+    "Digital": 1,
+    "Speckle": 0.5,
+    "Detail": 0.5,
+    "Seed": 3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "arid_scrub",
+   "name": "Arid Scrub",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#C8B98F",
+    "Color B": "#9C9468",
+    "Color C": "#7A7552",
+    "Color D": "#8B6E4E",
+    "Color E": "#3F3A2C",
+    "Cover B": 0.48,
+    "Cover C": 0.38,
+    "Cover D": 0.28,
+    "Cover E": 0.22,
+    "Digital": 1,
+    "Speckle": 0.5,
+    "Detail": 0.5,
+    "Seed": 7
+   },
+   "weathering": {}
+  },
+  {
+   "id": "digital_arctic",
+   "name": "Digital Arctic",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#F2F4F5",
+    "Color B": "#D5DADD",
+    "Color C": "#A7AFB4",
+    "Color D": "#737C83",
+    "Cover B": 0.5,
+    "Cover C": 0.34,
+    "Cover D": 0.26,
+    "Digital": 1,
+    "Speckle": 0.5,
+    "Detail": 0.5,
+    "Seed": 5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "acid",
+   "name": "Acid",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#2B2B2B",
+    "Color B": "#4A4A4A",
+    "Color C": "#1A1A1A",
+    "Color D": "#E2F04A",
+    "Cover B": 0.5,
+    "Cover C": 0.42,
+    "Cover D": 0.4,
+    "Digital": 1,
+    "Speckle": 0.5,
+    "Detail": 0.5,
+    "Seed": 12,
+    "Spot Size": 1.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "multi_terrain",
+   "name": "Multi Terrain",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#A79B78",
+    "Color B": "#7F8058",
+    "Color C": "#6B5A41",
+    "Color D": "#C6BB98",
+    "Color E": "#3E3A2A",
+    "Cover B": 0.5,
+    "Cover C": 0.36,
+    "Cover D": 0.34,
+    "Cover E": 0.2,
+    "Speckle": 0.25,
+    "Detail": 0.7,
+    "Seed": 6,
+    "Spot Size": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "worn_tactical_paint",
+   "name": "Worn Tactical Paint",
+   "generator": "CAMO",
+   "inputs": {
+    "Color A": "#8D8460",
+    "Color B": "#4E5737",
+    "Color C": "#3A3226",
+    "Color D": "#1A1A17",
+    "Cover B": 0.5,
+    "Cover C": 0.35,
+    "Cover D": 0.35,
+    "Stripes": 0.6,
+    "Fabric": 0.0,
+    "Roughness": 0.55
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE",
+    "Edge Wear": 0.75,
+    "Dust": 0.15
+   }
+  },
+  {
+   "id": "candy_red_car_paint",
+   "name": "Candy Red Car Paint",
+   "generator": "PAINT",
+   "inputs": {
+    "Color A": "#B3121A",
+    "Color B": "#3A0208",
+    "Angle Shift": 0.8,
+    "Flakes": 0.6,
+    "Flake Size": 0.006,
+    "Roughness": 0.35,
+    "Clear Coat": 1,
+    "Orange Peel": 0.05,
+    "Detail": 0.1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "midnight_flip_paint",
+   "name": "Midnight Flip Paint",
+   "generator": "PAINT",
+   "inputs": {
+    "Color A": "#1B3C8C",
+    "Color B": "#7A1E8F",
+    "Angle Shift": 1,
+    "Flakes": 0.75,
+    "Flake Size": 0.006,
+    "Roughness": 0.3,
+    "Clear Coat": 1,
+    "Orange Peel": 0.05,
+    "Detail": 0.1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "gloss_white_paint",
+   "name": "Gloss White Paint",
+   "generator": "PAINT",
+   "inputs": {
+    "Color A": "#EDEBE6",
+    "Color B": "#D8D5CE",
+    "Roughness": 0.25,
+    "Clear Coat": 0.6,
+    "Orange Peel": 0.3,
+    "Detail": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "matte_black_paint",
+   "name": "Matte Black Paint",
+   "generator": "PAINT",
+   "inputs": {
+    "Color A": "#1E1F21",
+    "Color B": "#3A3B3F",
+    "Angle Shift": 0.4,
+    "Roughness": 0.65,
+    "Orange Peel": 0.2,
+    "Detail": 0.35
+   },
+   "weathering": {}
+  },
+  {
+   "id": "safety_yellow_paint",
+   "name": "Safety Yellow Paint",
+   "generator": "PAINT",
+   "inputs": {
+    "Color A": "#F0AE10",
+    "Color B": "#B87808",
+    "Roughness": 0.4,
+    "Orange Peel": 0.5,
+    "Detail": 0.5
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#6E6A65",
+    "Edge Wear": 0.5,
+    "Grime": 0.4
+   }
+  },
+  {
+   "id": "brushed_teal_paint",
+   "name": "Brushed Teal Paint",
+   "generator": "PAINT",
+   "inputs": {
+    "Color A": "#3F8E8C",
+    "Color B": "#2A6462",
+    "Roughness": 0.55,
+    "Brush Marks": 1,
+    "Orange Peel": 0.0,
+    "Bump": 0.8,
+    "Detail": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "raw_concrete",
+   "name": "Raw Concrete",
+   "generator": "CONCRETE",
+   "inputs": {
+    "Color A": "#A7A39B",
+    "Color B": "#7D7973",
+    "Color C": "#35322E",
+    "Holes": 0.5,
+    "Cracks": 0.1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "board_formed_concrete",
+   "name": "Board-Formed Concrete",
+   "generator": "CONCRETE",
+   "inputs": {
+    "Color A": "#A39F97",
+    "Color B": "#76726B",
+    "Color C": "#33302C",
+    "Board Marks": 1,
+    "Holes": 0.3,
+    "Cracks": 0.0,
+    "Bump": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "cracked_concrete",
+   "name": "Cracked Concrete",
+   "generator": "CONCRETE",
+   "inputs": {
+    "Color A": "#98948B",
+    "Color B": "#67635C",
+    "Color C": "#1F1D1A",
+    "Holes": 0.35,
+    "Cracks": 0.9,
+    "Stains": 0.8,
+    "Detail": 0.7
+   },
+   "weathering": {
+    "Grime": 0.4
+   }
+  },
+  {
+   "id": "polished_concrete",
+   "name": "Polished Concrete",
+   "generator": "CONCRETE",
+   "inputs": {
+    "Color A": "#8F8D89",
+    "Color B": "#615F5C",
+    "Color C": "#33312E",
+    "Holes": 0.1,
+    "Cracks": 0.25,
+    "Stains": 0.9,
+    "Polish": 1,
+    "Roughness": 0.25
+   },
+   "weathering": {}
+  },
+  {
+   "id": "terrazzo",
+   "name": "Terrazzo",
+   "generator": "CONCRETE",
+   "inputs": {
+    "Color A": "#E9E4DA",
+    "Color B": "#C98B6B",
+    "Color C": "#3E5A58",
+    "Pebbles": 0.75,
+    "Holes": 0.0,
+    "Cracks": 0.0,
+    "Stains": 0.0,
+    "Polish": 1,
+    "Roughness": 0.15,
+    "Detail": 0.2,
+    "Scale": 1.4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "white_metro_tiles",
+   "name": "White Metro Tiles",
+   "generator": "TILES",
+   "inputs": {
+    "Color A": "#F0EFEB",
+    "Color B": "#DCDAD3",
+    "Color C": "#8E8A83",
+    "Width": 0.5,
+    "Height": 0.25,
+    "Row Offset": 0.5,
+    "Rounding": 0.7,
+    "Glaze": 1,
+    "Roughness": 0.12,
+    "Variation": 0.25,
+    "Detail": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "checker_floor",
+   "name": "Checker Floor",
+   "generator": "TILES",
+   "inputs": {
+    "Color A": "#ECE9E2",
+    "Color B": "#1B1C1F",
+    "Color C": "#57544F",
+    "Width": 0.4,
+    "Height": 0.4,
+    "Gap": 0.01,
+    "Checker": 1,
+    "Rounding": 0.1,
+    "Glaze": 0.8,
+    "Roughness": 0.15,
+    "Variation": 0.1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "turquoise_mosaic",
+   "name": "Turquoise Mosaic",
+   "generator": "TILES",
+   "inputs": {
+    "Color A": "#1F8C93",
+    "Color B": "#A9DDD2",
+    "Color C": "#D9D4C8",
+    "Width": 0.12,
+    "Height": 0.12,
+    "Gap": 0.016,
+    "Variation": 1,
+    "Rounding": 0.35,
+    "Glaze": 1,
+    "Roughness": 0.1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "red_brick",
+   "name": "Red Brick",
+   "generator": "TILES",
+   "inputs": {
+    "Color A": "#9C4630",
+    "Color B": "#6B2C20",
+    "Color C": "#A9A194",
+    "Width": 0.46,
+    "Height": 0.16,
+    "Row Offset": 0.5,
+    "Gap": 0.028,
+    "Rustic": 0.8,
+    "Roughness": 0.88,
+    "Variation": 0.9,
+    "Detail": 0.7,
+    "Bump": 0.9
+   },
+   "weathering": {}
+  },
+  {
+   "id": "old_white_brick",
+   "name": "Old White Brick",
+   "generator": "TILES",
+   "inputs": {
+    "Color A": "#D9D4C9",
+    "Color B": "#B5A99A",
+    "Color C": "#8B8478",
+    "Width": 0.46,
+    "Height": 0.16,
+    "Row Offset": 0.5,
+    "Gap": 0.028,
+    "Rustic": 1,
+    "Roughness": 0.85,
+    "Variation": 0.7,
+    "Detail": 0.8,
+    "Bump": 0.9
+   },
+   "weathering": {
+    "Grime": 0.6
+   }
+  },
+  {
+   "id": "blue_denim",
+   "name": "Blue Denim",
+   "generator": "FABRIC",
+   "inputs": {
+    "Color A": "#2B4468",
+    "Color B": "#A9B6C4",
+    "Threads": 64,
+    "Twill": 1,
+    "Fading": 0.45,
+    "Detail": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "natural_linen",
+   "name": "Natural Linen",
+   "generator": "FABRIC",
+   "inputs": {
+    "Color A": "#CDBFA4",
+    "Color B": "#DDD2BB",
+    "Threads": 26,
+    "Fading": 0.1,
+    "Fuzz": 0.6,
+    "Detail": 0.8
+   },
+   "weathering": {}
+  },
+  {
+   "id": "red_tartan",
+   "name": "Red Tartan",
+   "generator": "FABRIC",
+   "inputs": {
+    "Color A": "#A01F24",
+    "Color B": "#8E1A20",
+    "Color C": "#14332B",
+    "Threads": 60,
+    "Twill": 0.5,
+    "Pattern": 1,
+    "Pattern Size": 0.55,
+    "Fading": 0.05
+   },
+   "weathering": {}
+  },
+  {
+   "id": "black_canvas",
+   "name": "Black Canvas",
+   "generator": "FABRIC",
+   "inputs": {
+    "Color A": "#2A2A2C",
+    "Color B": "#38383A",
+    "Threads": 20,
+    "Fading": 0.15,
+    "Fuzz": 0.4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "orange_wool",
+   "name": "Orange Wool",
+   "generator": "FABRIC",
+   "inputs": {
+    "Color A": "#D2691E",
+    "Color B": "#B9540F",
+    "Threads": 30,
+    "Fading": 0.0,
+    "Fuzz": 1,
+    "Detail": 1,
+    "Bump": 1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "woven_wicker",
+   "name": "Woven Wicker",
+   "generator": "FABRIC",
+   "inputs": {
+    "Color A": "#C79A5B",
+    "Color B": "#A87A3E",
+    "Threads": 12,
+    "Fading": 0.0,
+    "Fuzz": 0.1,
+    "Roughness": 0.6,
+    "Detail": 0.7,
+    "Bump": 1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "brown_leather",
+   "name": "Brown Leather",
+   "generator": "LEATHER",
+   "inputs": {
+    "Color A": "#7A4526",
+    "Color B": "#3A1D0E",
+    "Color C": "#B57A4C"
+   },
+   "weathering": {}
+  },
+  {
+   "id": "black_leather",
+   "name": "Black Leather",
+   "generator": "LEATHER",
+   "inputs": {
+    "Color A": "#232222",
+    "Color B": "#0B0A0A",
+    "Color C": "#4A4744",
+    "Roughness": 0.4,
+    "Finish": 0.25
+   },
+   "weathering": {}
+  },
+  {
+   "id": "vintage_tan_leather",
+   "name": "Vintage Tan Leather",
+   "generator": "LEATHER",
+   "inputs": {
+    "Color A": "#A86B3A",
+    "Color B": "#4B2812",
+    "Color C": "#D9A871",
+    "Wrinkles": 0.9,
+    "Rubbed": 0.8,
+    "Detail": 0.8,
+    "Roughness": 0.5
+   },
+   "weathering": {
+    "Edge Wear": 0.4,
+    "Grime": 0.4
+   }
+  },
+  {
+   "id": "red_patent_leather",
+   "name": "Red Patent Leather",
+   "generator": "LEATHER",
+   "inputs": {
+    "Color A": "#A50F1C",
+    "Color B": "#5E060E",
+    "Color C": "#B8202C",
+    "Finish": 1,
+    "Grain": 0.2,
+    "Wrinkles": 0.15,
+    "Rubbed": 0.0,
+    "Roughness": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "grey_suede",
+   "name": "Grey Suede",
+   "generator": "LEATHER",
+   "inputs": {
+    "Color A": "#8C857D",
+    "Color B": "#57514B",
+    "Color C": "#ABA39A",
+    "Suede": 1,
+    "Wrinkles": 0.15,
+    "Rubbed": 0.5
+   },
+   "weathering": {}
+  },
+  {
+   "id": "orange_gloss_plastic",
+   "name": "Orange Gloss Plastic",
+   "generator": "PLASTIC",
+   "inputs": {
+    "Color A": "#E8590C",
+    "Texture": 0.0,
+    "Roughness": 0.15,
+    "Gloss": 0.4,
+    "Scuffs": 0.1,
+    "Detail": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "textured_black_plastic",
+   "name": "Textured Black Plastic",
+   "generator": "PLASTIC",
+   "inputs": {
+    "Color A": "#26272A",
+    "Texture": 1,
+    "Texture Size": 0.022,
+    "Roughness": 0.5,
+    "Scuffs": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "recycled_plastic",
+   "name": "Recycled Plastic",
+   "generator": "PLASTIC",
+   "inputs": {
+    "Color A": "#3F7F74",
+    "Color B": "#F0EDE4",
+    "Color C": "#1D2A33",
+    "Speckles": 0.6,
+    "Texture": 0.1,
+    "Roughness": 0.4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "black_rubber",
+   "name": "Black Rubber",
+   "generator": "PLASTIC",
+   "inputs": {
+    "Color A": "#1B1B1C",
+    "Texture": 0.6,
+    "Texture Size": 0.012,
+    "Roughness": 0.75,
+    "Scuffs": 0.6,
+    "Detail": 0.6
+   },
+   "weathering": {
+    "Dust": 0.12
+   }
+  },
+  {
+   "id": "ribbed_rubber_grip",
+   "name": "Ribbed Rubber Grip",
+   "generator": "PLASTIC",
+   "inputs": {
+    "Color A": "#202124",
+    "Ribs": 1,
+    "Rib Size": 0.1,
+    "Texture": 0.4,
+    "Texture Size": 0.012,
+    "Roughness": 0.65,
+    "Scuffs": 0.2,
+    "Bump": 1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "translucent_blue_plastic",
+   "name": "Translucent Blue Plastic",
+   "generator": "PLASTIC",
+   "inputs": {
+    "Color A": "#8CC4F2",
+    "Translucency": 0.9,
+    "Texture": 0.2,
+    "Roughness": 0.28,
+    "Scuffs": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "chipped_red_machine",
+   "name": "Chipped Red Machine",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#8B8782",
+    "Color B": "#9A4A1C",
+    "Roughness": 0.45,
+    "Tarnish": 0.82,
+    "Detail": 0.9,
+    "Bump": 0.8
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE",
+    "Edge Wear": 0.0,
+    "Dust": 0.15,
+    "Dust Color": "#8A6244",
+    "Grime": 0.3
+   },
+   "layers": [
+    {
+     "name": "Gloss White Paint",
+     "generator": "PAINT",
+     "inputs": {
+      "Color A": "#B0201C",
+      "Color B": "#7A100E",
+      "Roughness": 0.38,
+      "Clear Coat": 0.2,
+      "Orange Peel": 0.3,
+      "Detail": 0.5
+     },
+     "mix": {
+      "Noise": 0.4,
+      "Edges": 1,
+      "Invert": 1,
+      "Coverage": 0.52,
+      "Breakup": 0.75,
+      "Reach": 0.14,
+      "Thickness": 0.004,
+      "Mask Scale": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "peeling_painted_wood",
+   "name": "Peeling Painted Wood",
+   "generator": "WOOD",
+   "inputs": {
+    "Color A": "#A59E92",
+    "Color B": "#6A625A",
+    "Color C": "#231E1A",
+    "Roughness": 0.85,
+    "Detail": 0.9,
+    "Fibers": 1,
+    "Knots": 0.4,
+    "Bump": 1
+   },
+   "weathering": {
+    "Edge Wear": 0.3,
+    "Edge Color": "#B79B78",
+    "Grime": 0.6,
+    "Dust": 0.2
+   },
+   "layers": [
+    {
+     "name": "Brushed Teal Paint",
+     "generator": "PAINT",
+     "inputs": {
+      "Color A": "#3F8E8C",
+      "Color B": "#2A6462",
+      "Roughness": 0.55,
+      "Brush Marks": 1,
+      "Orange Peel": 0.0,
+      "Bump": 0.8,
+      "Detail": 0.6
+     },
+     "mix": {
+      "Noise": 1,
+      "Low Spots": 0.25,
+      "Coverage": 0.6,
+      "Breakup": 0.45,
+      "Softness": 0.02,
+      "Thickness": 0.006,
+      "Mask Scale": 1.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "mossy_brick",
+   "name": "Mossy Brick",
+   "generator": "TILES",
+   "inputs": {
+    "Color A": "#9C4630",
+    "Color B": "#6B2C20",
+    "Color C": "#A9A194",
+    "Width": 0.46,
+    "Height": 0.16,
+    "Row Offset": 0.5,
+    "Gap": 0.028,
+    "Rustic": 0.8,
+    "Roughness": 0.88,
+    "Variation": 0.9,
+    "Detail": 0.7,
+    "Bump": 0.9
+   },
+   "weathering": {},
+   "layers": [
+    {
+     "name": "Mossy Boulder",
+     "generator": "ROCK",
+     "inputs": {
+      "Color A": "#5E7426",
+      "Color B": "#33450F",
+      "Color C": "#1D2808",
+      "Roughness": 0.85,
+      "Cracks": 0.0,
+      "Detail": 0.9,
+      "Bump": 1.0,
+      "Scale": 5.0
+     },
+     "mix": {
+      "Noise": 0.7,
+      "Low Spots": 0.7,
+      "Facing Up": 0.5,
+      "Coverage": 0.5,
+      "Breakup": 0.7,
+      "Softness": 0.15,
+      "Thickness": 0.012
+     }
+    }
+   ]
+  },
+  {
+   "id": "gold_veined_marble",
+   "name": "Gold-Veined Marble",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#F1EFEC",
+    "Color B": "#CFCDCB",
+    "Color C": "#6C6F75",
+    "Roughness": 0.15,
+    "Veins": 0.35,
+    "Cracks": 1.0,
+    "Polish": 1,
+    "Detail": 0.4
+   },
+   "weathering": {},
+   "layers": [
+    {
+     "name": "Polished Gold",
+     "generator": "METAL",
+     "inputs": {
+      "Color A": "#FFCB63",
+      "Color B": "#5A3A14",
+      "Roughness": 0.1,
+      "Detail": 0.35,
+      "Scratches": 0.1
+     },
+     "mix": {
+      "Noise": 0.0,
+      "Low Spots": 1,
+      "Coverage": 0.22,
+      "Breakup": 0.0,
+      "Softness": 0.05,
+      "Thickness": 0.004
+     }
+    }
+   ]
+  },
+  {
+   "id": "gilded_walnut",
+   "name": "Gilded Walnut",
+   "generator": "WOOD",
+   "inputs": {
+    "Color A": "#8A5E3D",
+    "Color B": "#4C2F1D",
+    "Color C": "#1C100A",
+    "Roughness": 0.45,
+    "Fibers": 0.55,
+    "Knots": 0.2,
+    "Ring Density": 1.3,
+    "Varnish": 0.25
+   },
+   "weathering": {},
+   "layers": [
+    {
+     "name": "Polished Gold",
+     "generator": "METAL",
+     "inputs": {
+      "Color A": "#FFCB63",
+      "Color B": "#5A3A14",
+      "Roughness": 0.22,
+      "Detail": 0.7,
+      "Scratches": 0.6
+     },
+     "mix": {
+      "Noise": 1,
+      "Coverage": 0.46,
+      "Breakup": 0.5,
+      "Softness": 0.02,
+      "Thickness": 0.002,
+      "Mask Scale": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "snowy_rock",
+   "name": "Snowy Rock",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#55524F",
+    "Color B": "#2E2C2B",
+    "Color C": "#080808",
+    "Roughness": 0.8,
+    "Cracks": 0.95,
+    "Detail": 0.8,
+    "Bump": 0.9,
+    "Scale": 1.4
+   },
+   "weathering": {
+    "Dust": 0.0
+   },
+   "layers": [
+    {
+     "name": "Gloss White Paint",
+     "generator": "PAINT",
+     "inputs": {
+      "Color A": "#F4F8FC",
+      "Color B": "#DCE8F4",
+      "Roughness": 0.75,
+      "Clear Coat": 0.0,
+      "Orange Peel": 1.0,
+      "Detail": 0.2
+     },
+     "mix": {
+      "Noise": 0.0,
+      "Facing Up": 1,
+      "Coverage": 0.42,
+      "Breakup": 0.5,
+      "Softness": 0.12,
+      "Thickness": 0.02,
+      "Mask Scale": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "camo_over_steel",
+   "name": "Camo Over Steel",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#C6C8CB",
+    "Color B": "#4B3322",
+    "Roughness": 0.32,
+    "Brushed": 1,
+    "Scratches": 0.2
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE"
+   },
+   "layers": [
+    {
+     "name": "Worn Tactical Paint",
+     "generator": "CAMO",
+     "inputs": {
+      "Color A": "#8D8460",
+      "Color B": "#4E5737",
+      "Color C": "#3A3226",
+      "Color D": "#1A1A17",
+      "Cover B": 0.5,
+      "Cover C": 0.35,
+      "Cover D": 0.35,
+      "Stripes": 0.6,
+      "Fabric": 0.0,
+      "Roughness": 0.55
+     },
+     "mix": {
+      "Noise": 0.0,
+      "Edges": 1,
+      "Invert": 1,
+      "Coverage": 0.44,
+      "Breakup": 0.75,
+      "Reach": 0.12,
+      "Thickness": 0.003,
+      "Mask Scale": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "verdigris_copper",
+   "name": "Verdigris Copper",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#F2A07B",
+    "Color B": "#3E2416",
+    "Roughness": 0.2,
+    "Hammered": 1,
+    "Bump": 0.8,
+    "Tarnish": 0.3
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#FFC2A0",
+    "Grime": 0.4
+   },
+   "layers": [
+    {
+     "name": "Raw Concrete",
+     "generator": "CONCRETE",
+     "inputs": {
+      "Color A": "#6FB5A2",
+      "Color B": "#3F8A7C",
+      "Color C": "#285E55",
+      "Holes": 0.0,
+      "Cracks": 0.1,
+      "Scale": 2.0
+     },
+     "mix": {
+      "Noise": 0.6,
+      "Low Spots": 0.6,
+      "Crevices": 0.6,
+      "Coverage": 0.6,
+      "Breakup": 0.7,
+      "Softness": 0.3,
+      "Mask Scale": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "kiln_clay",
+   "name": "Kiln Clay",
+   "generator": "MATCAP",
+   "inputs": {
+    "Color A": "#F49A68",
+    "Color B": "#481B23",
+    "Color C": "#FFDAB2",
+    "Roughness": 0.86,
+    "Highlight": 0.26,
+    "Rim": 0.28,
+    "Detail": 0.65,
+    "Bump": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "polar_chrome",
+   "name": "Polar Chrome",
+   "generator": "MATCAP",
+   "inputs": {
+    "Color A": "#708DAE",
+    "Color B": "#101321",
+    "Color C": "#E0FBFF",
+    "Roughness": 0.08,
+    "Highlight": 1,
+    "Rim": 0.85,
+    "Horizon": 0.96,
+    "Detail": 0.04
+   },
+   "weathering": {}
+  },
+  {
+   "id": "orchid_lacquer",
+   "name": "Orchid Lacquer",
+   "generator": "MATCAP",
+   "inputs": {
+    "Color A": "#B552D0",
+    "Color B": "#201039",
+    "Color C": "#81FFF1",
+    "Roughness": 0.23,
+    "Highlight": 0.94,
+    "Rim": 0.8,
+    "Horizon": 0.14,
+    "Detail": 0.14
+   },
+   "weathering": {}
+  },
+  {
+   "id": "toon_orange",
+   "name": "Toon Orange",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#FF7A2F",
+    "Color B": "#A32B2B",
+    "Color C": "#FFE9C7",
+    "Steps": 1,
+    "Highlight": 0.35,
+    "Rim": 0.2
+   },
+   "weathering": {}
+  },
+  {
+   "id": "anime_blue",
+   "name": "Anime Blue",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#4DA3FF",
+    "Color B": "#2B3FA8",
+    "Color C": "#F2FBFF",
+    "Steps": 2,
+    "Highlight": 0.45,
+    "Rim": 0.35
+   },
+   "weathering": {}
+  },
+  {
+   "id": "leaf_green_toon",
+   "name": "Leaf Green Toon",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#8BD450",
+    "Color B": "#22705A",
+    "Color C": "#F4FFD0",
+    "Steps": 1,
+    "Shadow Size": 0.6,
+    "Highlight": 0.15,
+    "Rim": 0.3
+   },
+   "weathering": {}
+  },
+  {
+   "id": "soft_cartoon_pink",
+   "name": "Soft Cartoon Pink",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#FFB3CB",
+    "Color B": "#C85C9C",
+    "Color C": "#FFFFFF",
+    "Steps": 2,
+    "Softness": 0.6,
+    "Highlight": 0.3,
+    "Rim": 0.4
+   },
+   "weathering": {}
+  },
+  {
+   "id": "clean_cartoon_white",
+   "name": "Clean Cartoon White",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#FFFFFF",
+    "Color B": "#A9B8D9",
+    "Color C": "#FFFFFF",
+    "Steps": 1,
+    "Softness": 0.05,
+    "Highlight": 0.0,
+    "Rim": 0.0
+   },
+   "weathering": {}
+  },
+  {
+   "id": "cartoon_gold",
+   "name": "Cartoon Gold",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#FFC93C",
+    "Color B": "#A4520E",
+    "Color C": "#FFFBE0",
+    "Steps": 3,
+    "Highlight": 0.7,
+    "Rim": 0.45
+   },
+   "weathering": {}
+  },
+  {
+   "id": "comic_red_dots",
+   "name": "Comic Red Dots",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#F23B3B",
+    "Color B": "#D11F3A",
+    "Color C": "#FFFFFF",
+    "Color D": "#3A0714",
+    "Steps": 1,
+    "Shadow Size": 0.65,
+    "Highlight": 0.45,
+    "Rim": 0.0,
+    "Halftone": 1,
+    "Dot Size": 0.09
+   },
+   "weathering": {}
+  },
+  {
+   "id": "pop_art_yellow",
+   "name": "Pop Art Yellow",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#FFE14D",
+    "Color B": "#FFD21F",
+    "Color C": "#FFFFFF",
+    "Color D": "#E8432E",
+    "Steps": 1,
+    "Shadow Size": 0.75,
+    "Highlight": 0.4,
+    "Rim": 0.0,
+    "Halftone": 1,
+    "Dot Size": 0.1
+   },
+   "weathering": {}
+  },
+  {
+   "id": "manga_ink",
+   "name": "Manga Ink",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#FFFFFF",
+    "Color B": "#E9E9E9",
+    "Color C": "#FFFFFF",
+    "Color D": "#0B0B0D",
+    "Steps": 1,
+    "Shadow Size": 0.7,
+    "Highlight": 0.0,
+    "Rim": 0.0,
+    "Hatching": 1,
+    "Dot Size": 0.07,
+    "Detail": 0.6
+   },
+   "weathering": {}
+  },
+  {
+   "id": "night_toon",
+   "name": "Night Toon",
+   "generator": "TOON",
+   "inputs": {
+    "Color A": "#3B3F8F",
+    "Color B": "#14122E",
+    "Color C": "#7BF0FF",
+    "Steps": 2,
+    "Highlight": 0.2,
+    "Rim": 0.65
+   },
+   "weathering": {}
+  },
+  {
+   "id": "rainbow_titanium",
+   "name": "Rainbow Titanium",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#D9DBE0",
+    "Color B": "#4B3322",
+    "Roughness": 0.24,
+    "Brushed": 0.5,
+    "Scratches": 0.05
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE"
+   },
+   "effects": {
+    "Thin Film": 1,
+    "Film Thickness": 430,
+    "Film Variation": 0.35,
+    "Film Scale": 0.7
+   }
+  },
+  {
+   "id": "oil_slick",
+   "name": "Oil Slick",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#8D9098",
+    "Color B": "#1A1A1C",
+    "Roughness": 0.12,
+    "Scratches": 0.0,
+    "Detail": 0.3
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE",
+    "Edge Wear": 0.0
+   },
+   "effects": {
+    "Thin Film": 1,
+    "Film Thickness": 560,
+    "Film Variation": 1,
+    "Film Scale": 1.1
+   }
+  },
+  {
+   "id": "burnt_exhaust_steel",
+   "name": "Burnt Exhaust Steel",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#C9B9A4",
+    "Color B": "#4A3526",
+    "Roughness": 0.28,
+    "Brushed": 1,
+    "Scratches": 0.2,
+    "Tarnish": 0.15
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#C9C5BE"
+   },
+   "effects": {
+    "Thin Film": 0.75,
+    "Film Thickness": 300,
+    "Film Variation": 0.7,
+    "Film Scale": 0.5
+   }
+  },
+  {
+   "id": "beetle_shell",
+   "name": "Beetle Shell",
+   "generator": "PAINT",
+   "inputs": {
+    "Color A": "#1E6B4F",
+    "Color B": "#3A1E8F",
+    "Angle Shift": 1,
+    "Flakes": 1,
+    "Flake Size": 0.004,
+    "Roughness": 0.22,
+    "Clear Coat": 1,
+    "Orange Peel": 0.05,
+    "Detail": 0.1
+   },
+   "weathering": {},
+   "effects": {
+    "Thin Film": 1,
+    "Film Thickness": 380,
+    "Film Variation": 0.25,
+    "Film Scale": 0.6
+   }
+  },
+  {
+   "id": "holographic_foil",
+   "name": "Holographic Foil",
+   "generator": "METAL",
+   "inputs": {
+    "Color A": "#F8F5EE",
+    "Color B": "#2C2722",
+    "Roughness": 0.16,
+    "Detail": 0.4,
+    "Scratches": 0.0,
+    "Tarnish": 0.0,
+    "Hammered": 0.12
+   },
+   "weathering": {
+    "Edge Metallic": 1.0,
+    "Edge Color": "#FFFFFF",
+    "Grime": 0.0
+   },
+   "effects": {
+    "Thin Film": 1,
+    "Film Thickness": 900,
+    "Film Variation": 0.6,
+    "Film Scale": 1.6
+   }
+  },
+  {
+   "id": "mother_of_pearl",
+   "name": "Mother of Pearl",
+   "generator": "PAINT",
+   "inputs": {
+    "Color A": "#F3EDE8",
+    "Color B": "#D8D5CE",
+    "Roughness": 0.2,
+    "Clear Coat": 1,
+    "Orange Peel": 0.3,
+    "Detail": 0.2,
+    "Flakes": 0.45,
+    "Flake Size": 0.05
+   },
+   "weathering": {},
+   "effects": {
+    "Thin Film": 0.9,
+    "Film Thickness": 520,
+    "Film Variation": 0.8,
+    "Film Scale": 1.3
+   }
+  },
+  {
+   "id": "sunlit_pool_tiles",
+   "name": "Sunlit Pool Tiles",
+   "generator": "TILES",
+   "inputs": {
+    "Color A": "#0F7C8C",
+    "Color B": "#4FB9C4",
+    "Color C": "#8FC7C9",
+    "Width": 0.12,
+    "Height": 0.12,
+    "Gap": 0.016,
+    "Variation": 1,
+    "Rounding": 0.35,
+    "Glaze": 1,
+    "Roughness": 0.1
+   },
+   "weathering": {},
+   "effects": {
+    "Caustics": 0.8,
+    "Caustics Scale": 1.0,
+    "Caustics Speed": 0.6,
+    "Rainbow Edges": 0.5
+   }
+  },
+  {
+   "id": "underwater_sand",
+   "name": "Underwater Sand",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#C9B48A",
+    "Color B": "#8E7A58",
+    "Color C": "#4F2F1C",
+    "Roughness": 1.0,
+    "Strata": 0.0,
+    "Cracks": 0.0,
+    "Detail": 0.6
+   },
+   "weathering": {},
+   "effects": {
+    "Caustics": 0.7,
+    "Caustics Scale": 0.9,
+    "Caustics Speed": 0.5
+   }
+  },
+  {
+   "id": "underwater_rock",
+   "name": "Underwater Rock",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#5C7A78",
+    "Color B": "#2F4648",
+    "Color C": "#1E1C18",
+    "Roughness": 0.85,
+    "Cracks": 0.5,
+    "Detail": 0.9,
+    "Bump": 1
+   },
+   "weathering": {
+    "Dust": 0.65,
+    "Dust Color": "#4F6127",
+    "Grime": 0.5,
+    "Wear Scale": 3.0
+   },
+   "effects": {
+    "Caustics": 0.9,
+    "Caustics Scale": 0.9,
+    "Caustics Speed": 0.5,
+    "Only Facing Up": 0.6
+   }
+  },
+  {
+   "id": "light_through_glass",
+   "name": "Light Through Glass",
+   "generator": "ROCK",
+   "inputs": {
+    "Color A": "#F1EFEC",
+    "Color B": "#CFCDCB",
+    "Color C": "#6C6F75",
+    "Roughness": 0.15,
+    "Veins": 0.25,
+    "Cracks": 0.0,
+    "Polish": 1,
+    "Detail": 0.4
+   },
+   "weathering": {},
+   "effects": {
+    "Caustics": 0.6,
+    "Caustics Color": "#FFE3B8",
+    "Caustics Scale": 1.3,
+    "Caustics Speed": 0.15,
+    "Rainbow Edges": 1
+   }
+  }
+ ]
+}

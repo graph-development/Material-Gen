@@ -1,0 +1,21 @@
+schema_version = "1.0.0"
+
+id = "materials_gen"
+version = "1.2.0"
+name = "Material Gen"
+tagline = "Drag and drop materials, with layers, brand colors and baking"
+maintainer = "Graph Dev"
+type = "add-on"
+
+tags = ["Material", "3D View"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+network = "Check for new versions of this add-on"
+files = "Save presets, palettes and textures, import or export packs"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "._*", ".DS_Store"]

@@ -55,7 +55,7 @@ def remove(mat):
     mat[DELETED] = True
     _wait.append(time.time() + 3)
     if not bpy.app.timers.is_registered(sweep):
-        bpy.app.timers.register(sweep, first_interval=1)
+        bpy.app.timers.register(sweep, first_interval=1, persistent=True)      # also when a file is opened
 
 
 def sweep():
@@ -71,6 +71,21 @@ def sweep():
 def waiting():
     """True while a deleted material waits: no new picture may start once it is time."""
     return bool(_wait) and time.time() >= _wait[-1]
+
+
+def slot_of(ob, materials, index):
+    """The slot of the object that a face with this material number shows, or None when the face gets its material
+    from elsewhere. Modifiers can number the materials of the finished mesh (materials) in another way."""
+    slots, there = [s.material for s in ob.material_slots], None
+    if len(materials):
+        there = materials[min(index, len(materials) - 1)]
+        there = there and there.original
+    if there is None:
+        return min(index, max(0, len(slots) - 1))
+    own = ob.data.materials
+    if index < len(slots) and there in (slots[index], own[index] if index < len(own) else None):
+        return index
+    return slots.index(there) if there in slots else None
 
 
 def nodes_of(mat):
@@ -300,8 +315,7 @@ def rewire(mat):
             way = _group(tree, 'DIRECTION', "MG Push Direction", (d.location.x - 200, d.location.y - 160))
             tree.links.new(way.outputs[0], d.inputs['Normal'])
     _sync_transmission(mat)
-    if gen.CLEAR.intersection(signature(mat)):
-        mat.use_raytrace_refraction = see_through(mat)      # EEVEE
+    mat.use_raytrace_refraction = see_through(mat)      # EEVEE; also off again when the glass is gone
 
 
 def add_layer(mat, entry, preset_id="", index=0):

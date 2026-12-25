@@ -1,18 +1,20 @@
 """Brand colors: a client's palette, kept with your presets and used on any material."""
 
-import json
 import os
 import re
 
 import bpy
+from bpy.app.handlers import persistent
 from bpy.props import IntProperty, StringProperty
 
 from . import material, ops, storage
 
 MAX = 10
 brands = {}             # name -> ["#rrggbb", ...]
+trouble = ""            # why they cannot be shown, for the panel
 _icons = None
 _quiet = False
+_last = ""              # the brand chosen last: opening a file empties the panel
 
 
 def _path():
@@ -37,31 +39,47 @@ def read_codes(text):
     return out[:MAX]
 
 
-def load():
+def _short(name):
+    return name.strip()[:60]
+
+
+def _take(data):
     brands.clear()
+    for name, colors in data.items():
+        good = [c.upper() for c in colors if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c)] if isinstance(colors, list) else []
+        if good and _short(name):
+            brands[_short(name)] = good[:MAX]
+
+
+def load():
+    """Read the brands again. Changes no file."""
+    global trouble
+    trouble = ""
     path = _path()
-    if not os.path.isfile(path):
-        return
     try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        for name, colors in data.items():
-            good = [c.upper() for c in colors if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c)]
-            if good and isinstance(name, str) and name.strip():
-                brands[name.strip()[:60]] = good[:MAX]
-    except (OSError, ValueError, AttributeError, TypeError) as e:
-        n = 1
-        while os.path.exists(f"{path}.broken{n}"):
-            n += 1
-        os.replace(path, f"{path}.broken{n}")       # kept, so saving cannot wipe it
-        print(f"Material Gen: your brand colors could not be read ({e}); kept as {path}.broken{n}")
+        _take(storage.read(path) or {})
+    except OSError as e:
+        trouble = "Your brands cannot be opened right now"
+        print(f"Material Gen: {path} cannot be opened:", e)
+    except ValueError as e:         # saving keeps a copy of it: see storage.change
+        trouble = "Your brands file is damaged"
+        print(f"Material Gen: {path} is damaged:", e)
+        _take({})
 
 
-def save():
-    path = _path()
-    with open(path + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(brands, f, indent=1, ensure_ascii=False)
-    os.replace(path + ".tmp", path)
+def save(name, colors):
+    """Write one brand into the file, or take it out when colors is None. The others in it stay. Raises OSError."""
+    global trouble
+
+    def edit(data):
+        key = next((k for k in reversed(data) if _short(k) == name), name)
+        if colors is None:
+            data.pop(key, None)
+        else:
+            data[key] = colors
+    data = storage.change(_path(), edit, () if colors is None else [name])
+    trouble = ""
+    _take(data)
 
 
 def icon(code):
@@ -89,24 +107,65 @@ def items(self, context):
 
 def show(self, context=None):
     """Fill the color boxes from the chosen brand."""
-    global _quiet
+    global _quiet, _last
+    if _quiet:
+        return
     _quiet = True
     try:
         self.brand_colors.clear()
         for code in brands.get(self.brand, ()):
             self.brand_colors.add().value = material.hex_to_linear(code)[:3]
         self.brand_turn = 0
+        self.brand_shown = _last = self.brand
     finally:
         _quiet = False
+    material.listen(bpy.app.handlers.load_post, _loaded)
+
+
+def choose(self, name):
+    """Choose a brand by its name: its place in the list can have moved. The color boxes stay as they are."""
+    global _quiet
+    items(self, None)
+    if brands:
+        _quiet = True
+        try:
+            self.brand = name if name in brands else next(iter(brands))
+        finally:
+            _quiet = False
+
+
+def reload(self):
+    """Read the brands again: another Blender may have changed them."""
+    name = self.brand
+    load()
+    choose(self, name)
+    show(self)
+
+
+@persistent
+def _loaded(*_):
+    """Opening a file empties the panel: show the last brand again."""
+    st = getattr(bpy.context.window_manager, "materials_gen", None)
+    if st:
+        choose(st, _last)
+        show(st)
+
+
+def store(st):
+    """Save the colors in the boxes. Only when they belong to the chosen brand. Raises OSError."""
+    name = st.brand
+    if name in brands and st.brand_shown == name and len(st.brand_colors):
+        save(name, [to_hex(c.value) for c in st.brand_colors])
+        choose(st, name)
 
 
 def edited(self, context):
     if _quiet:
         return
-    st = ops.state(context)
-    if st.brand in brands:
-        brands[st.brand] = [to_hex(c.value) for c in st.brand_colors]
-        save()
+    try:
+        store(ops.state(context))
+    except OSError as e:
+        print("Material Gen: could not save your brand colors:", e)
 
 
 # ------------------------------------------------------------------ where colors go
@@ -187,10 +246,11 @@ class MATGEN_OT_brand_new(bpy.types.Operator):
         self.layout.label(text="Leave the codes empty to take the active material's colors", icon='INFO')
 
     def execute(self, context):
-        name = self.name.strip()
+        st, name = ops.state(context), self.name.strip()
         if not name:
             self.report({'ERROR'}, "Type a name")
             return {'CANCELLED'}
+        reload(st)
         if name.lower() in {n.lower() for n in brands} or name == 'NONE':
             self.report({'ERROR'}, f"You already have a brand called '{name}'")
             return {'CANCELLED'}
@@ -200,11 +260,15 @@ class MATGEN_OT_brand_new(bpy.types.Operator):
             return {'CANCELLED'}
         if not codes:
             codes = list(dict.fromkeys(to_hex(s.default_value) for s in active(context)[1])) or ["#FFFFFF"]
-        brands[name] = codes[:MAX]
-        save()
-        ops.state(context).brand = name
-        show(ops.state(context))
-        self.report({'INFO'}, f"Saved '{name}' with {len(brands[name])} colors")
+        try:
+            save(name, codes[:MAX])
+        except OSError as e:
+            self.report({'ERROR'}, f"Could not save the brand: {e}")
+            return {'CANCELLED'}
+        choose(st, name)
+        show(st)
+        away = storage.away()
+        self.report({'WARNING' if away else 'INFO'}, f"Saved '{name}' with {len(codes[:MAX])} colors{away}")
         return {'FINISHED'}
 
 
@@ -220,16 +284,39 @@ class MATGEN_OT_brand_delete(_Brand, bpy.types.Operator):
 
     def execute(self, context):
         st = ops.state(context)
-        del brands[st.brand]
-        save()
-        items(st, context)
-        if brands:
-            st.brand = next(iter(brands))
+        try:
+            save(st.brand, None)
+        except OSError as e:
+            self.report({'ERROR'}, f"Could not delete the brand: {e}")
+            return {'CANCELLED'}
+        choose(st, "")
         show(st)
         return {'FINISHED'}
 
 
-class MATGEN_OT_brand_color_add(_Brand, bpy.types.Operator):
+class _Colors(_Brand):
+    """Changes how many colors the chosen brand has."""
+
+    def execute(self, context):
+        global _quiet
+        st = ops.state(context)
+        if st.brand_shown != st.brand:
+            show(st)
+        _quiet = True
+        try:
+            self.change(st.brand_colors)
+        finally:
+            _quiet = False
+        try:
+            store(st)
+        except OSError as e:
+            show(st)
+            self.report({'ERROR'}, f"Could not save the brand: {e}")
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class MATGEN_OT_brand_color_add(_Colors, bpy.types.Operator):
     bl_idname = "materials_gen.brand_color_add"
     bl_label = "Add Color"
     bl_description = "Add a color to this brand, then click it to change it"
@@ -243,13 +330,12 @@ class MATGEN_OT_brand_color_add(_Brand, bpy.types.Operator):
             return False
         return True
 
-    def execute(self, context):
-        st = ops.state(context)
-        st.brand_colors.add().value = (.5, .5, .5)
-        return {'FINISHED'}
+    def change(self, colors):
+        if len(colors) < MAX:
+            colors.add().value = (.5, .5, .5)
 
 
-class MATGEN_OT_brand_color_remove(_Brand, bpy.types.Operator):
+class MATGEN_OT_brand_color_remove(_Colors, bpy.types.Operator):
     bl_idname = "materials_gen.brand_color_remove"
     bl_label = "Remove Last Color"
     bl_description = "Remove the last color of this brand"
@@ -258,11 +344,9 @@ class MATGEN_OT_brand_color_remove(_Brand, bpy.types.Operator):
     def poll(cls, context):
         return super().poll(context) and len(ops.state(context).brand_colors) > 1
 
-    def execute(self, context):
-        st = ops.state(context)
-        st.brand_colors.remove(len(st.brand_colors) - 1)
-        edited(st, context)
-        return {'FINISHED'}
+    def change(self, colors):
+        if len(colors) > 1:
+            colors.remove(len(colors) - 1)
 
 
 class _Paint(_Brand):
@@ -332,10 +416,12 @@ def register():
     _icons = bpy.utils.previews.new()
     _register()
     load()
+    material.listen(bpy.app.handlers.load_post, _loaded)
 
 
 def unregister():
     global _icons
+    material.unlisten(bpy.app.handlers.load_post, _loaded)
     _unregister()
     bpy.utils.previews.remove(_icons)
     _icons = None

@@ -46,6 +46,17 @@ def bakeable(mat):
     return bool(mat and material.generator_of(mat) and principled(mat))
 
 
+def needed(ob):
+    """Maps that a material made from the baked files cannot do without, next to the usual ones."""
+    shaders = [principled(s.material) for s in ob.material_slots if bakeable(s.material)]
+    out = set()
+    for key, name in (('TRANS', "Transmission Weight"), ('COAT', "Coat Weight"), ('GLOW', "Emission Strength")):
+        sockets = [b.inputs[name] for b in shaders]
+        if any(s.is_linked for s in sockets) or len(sockets) > 1 and any(s.default_value > 0 for s in sockets):
+            out.add(key)
+    return out
+
+
 def problem(ob):
     """Why this object cannot be baked, or None."""
     if ob.type != 'MESH':
@@ -249,9 +260,17 @@ def bake_object(ob, maps, size, samples, uv_mode='ACTIVE', directx=False, device
         keep = [i for i, m in enumerate(slots) if bakeable(m)]
         bm = bmesh.new()
         bm.from_mesh(mesh)
-        last = len(slots) - 1
-        drop = [f for f in bm.faces if min(f.material_index, last) not in keep]
-        skipped = len(drop)
+        place = {n: material.slot_of(ob, mesh.materials, n) for n in {f.material_index for f in bm.faces}}
+        drop, skipped = [], 0
+        for f in bm.faces:
+            n = f.material_index
+            slot = place[n]
+            if slot in keep:
+                f.material_index = slot
+                continue
+            drop.append(f)              # the ink of an outline is no part of the object, so nothing to report
+            foreign = mesh.materials[min(n, len(mesh.materials) - 1)] if len(mesh.materials) else None
+            skipped += not (slot is None and foreign and foreign.get(material.HELPER))
         bmesh.ops.delete(bm, geom=drop, context='FACES')
         bm.to_mesh(mesh)
         bm.free()
@@ -318,6 +337,16 @@ def bake_object(ob, maps, size, samples, uv_mode='ACTIVE', directx=False, device
     return result, {"uv": uv, "height_range": span, "skipped_faces": skipped}
 
 
+def fit(baked, info, ext, wanted, extra):
+    """Before saving: drop extra maps that hold nothing, and scale strong light down to what a PNG can hold."""
+    wanted = wanted | {k for k in extra if baked[k].max() > 1e-3}
+    info["glow"] = 1.0
+    if 'GLOW' in wanted and ext != 'exr':
+        info["glow"] = max(1.0, float(baked['GLOW'].max()))
+        baked['GLOW'] = baked['GLOW'] / info["glow"]
+    return wanted
+
+
 def save(folder, stem, baked, wanted, ext, orm):
     """Write the wanted maps, and only those, and return {map: path}."""
     names = file_names(stem, wanted, orm, ext)
@@ -363,6 +392,7 @@ def baked_material(name, paths, info, source, directx):
         if key in (ORM, 'AO'):
             continue                        # for game engines; Blender computes its own occlusion
         img = bpy.data.images.load(path, check_existing=True)
+        imageio.make_relative(img)
         img.reload()
         img.colorspace_settings.is_data = key not in ('COLOR', 'GLOW')
         if key in ('COLOR', 'GLOW'):
@@ -400,5 +430,5 @@ def baked_material(name, paths, info, source, directx):
         else:
             link(tex.outputs[0], bsdf.inputs[MAPS[key][2]])
             if key == 'GLOW':
-                bsdf.inputs['Emission Strength'].default_value = 1.0
+                bsdf.inputs['Emission Strength'].default_value = info.get("glow", 1.0)
     return mat

@@ -9,6 +9,7 @@ import glob
 import json
 import os
 import shutil
+import time
 
 import bpy
 
@@ -18,9 +19,12 @@ from . import links
 PACKAGE = __package__
 DEFAULT = "graph_team/materials_gen"
 PARTS = ("presets", "camo", "brands")                 # sub-folders we own
+PART_OF = {"presets.json": "presets", "palettes.json": "camo", "brands.json": "brands"}
 MARKER = ".migrated_from_extension_folder"
 # files that hold several entries: merged entry by entry, never replaced as a whole
 MERGED = {"presets.json": "presets", "palettes.json": None, "brands.json": None}
+AWAY = "saved_while_away.json"      # what was saved in the default folder because the chosen one was not there
+_again = 0.0                        # when to try once more to move that over
 
 
 def default_root():
@@ -60,6 +64,7 @@ def problem():
 def root():
     path = custom_root()
     if path and _usable(path):
+        bring_home(path)
         return path
     migrate()
     return default_root()
@@ -71,6 +76,137 @@ def folder(part):
     return path
 
 
+# ------------------------------------------------------------------ reading and changing what is saved
+
+def read(path):
+    """The entries in a file, or None when there is no file yet. Never changes the file.
+    Raises ValueError when it is damaged, and OSError when it cannot be opened right now."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return None
+    key = MERGED.get(os.path.basename(path))
+    if not isinstance(data, dict) or key and not isinstance(data.get(key), list):
+        raise ValueError("it has another form than expected")
+    return data
+
+
+def change(path, edit, saved=()):
+    """Change some entries of a file: read it again, let edit(data) change them, write it whole. Everything else in it
+    stays, also what another Blender saved meanwhile and what this version cannot read. saved: the entries that are new.
+    A damaged file is kept under another name. One that cannot be opened raises OSError, and nothing is written."""
+    key = MERGED.get(os.path.basename(path))
+    try:
+        data = read(path)
+    except ValueError as e:
+        n = 1
+        while os.path.exists(f"{path}.broken{n}"):
+            n += 1
+        os.replace(path, f"{path}.broken{n}")
+        print(f"Material Gen: {path} could not be read ({e}); kept as {path}.broken{n}")
+        data = None
+    if data is None:
+        data = {key: []} if key else {}
+    edit(data)
+    _write_json(path, data)
+    _remember(path, saved)
+    return data
+
+
+def _write_json(path, data):
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1, ensure_ascii=False)
+    os.replace(path + ".tmp", path)     # never leaves a half-written file
+
+
+def free_name(name, taken):
+    """name, or 'name 2', 'name 3' ... when it is taken."""
+    taken = {str(t).lower() for t in taken}
+    out, n = name, 2
+    while out.lower() in taken:
+        out, n = f"{name} {n}", n + 1
+    return out
+
+
+# ------------------------------------------------------------------ while the chosen folder is away
+
+def away():
+    """What to add to the message after saving while the chosen folder cannot be reached, or ''."""
+    return (" in Blender's own folder, because your Presets Folder cannot be reached. "
+            "It moves over when the folder is back") if problem() else ""
+
+
+def _remember(path, saved):
+    home, mine = os.path.normpath(default_root()), os.path.normpath(custom_root() or default_root())
+    if not saved or home == mine or os.path.normpath(path).startswith(mine + os.sep):
+        return
+    note, name = os.path.join(home, AWAY), os.path.basename(path)
+    try:
+        data = read(note) or {}
+    except (OSError, ValueError):
+        data = {}
+    data[name] = sorted({*data.get(name, ()), *saved})
+    _write_json(note, data)
+
+
+def bring_home(path):
+    """The chosen folder is there again: move in what was saved in the default folder meanwhile. Nothing in it is
+    replaced: an entry whose name is taken gets a number."""
+    global _again
+    home = default_root()
+    note = os.path.join(home, AWAY)
+    if not os.path.exists(note) or os.path.normpath(home) == os.path.normpath(path) or time.time() < _again:
+        return
+    _again = time.time() + 30           # if it fails: not again at every redraw
+    try:
+        todo = read(note) or {}
+        for name in list(todo):
+            if name in PART_OF:
+                _move_in(os.path.join(home, PART_OF[name]), os.path.join(path, PART_OF[name]), name, todo[name])
+            del todo[name]
+            _write_json(note, todo)
+        os.remove(note)
+        _again = 0.0
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
+        print("Material Gen: could not move what was saved while your folder was away:", e)
+
+
+def _move_in(src, dst, name, keys):
+    here, key, pictures = read(os.path.join(src, name)), MERGED[name], []
+    if here is None:
+        return
+
+    def look(preset):
+        return {k: v for k, v in preset.items() if k != "id"}
+
+    def edit(data):
+        if key is None:
+            for k in keys:
+                if k in here and data.get(k) != here[k]:
+                    data[free_name(k, data)] = here[k]
+            return
+        there = [p for p in data[key] if isinstance(p, dict)]
+        for p in here[key]:
+            if not isinstance(p, dict) or p.get("id") not in keys or look(p) in map(look, there):
+                continue
+            ids, pid, n = {q.get("id") for q in there}, p["id"], 2
+            while pid in ids:
+                pid, n = f"{p['id'][:58]}_{n}", n + 1
+            new = {**p, "id": pid, "name": free_name(p["name"], [q.get("name") for q in there])}
+            pictures.append((p["id"], pid))
+            there.append(new)
+            data[key].append(new)
+        data["format"] = max(data.get("format", 1), here.get("format", 1))
+    os.makedirs(dst, exist_ok=True)
+    change(os.path.join(dst, name), edit)
+    for old, new in pictures:
+        a, b = (os.path.join(d, "thumbnails", pid + ".png") for d, pid in ((src, old), (dst, new)))
+        if os.path.isfile(a):
+            os.makedirs(os.path.dirname(b), exist_ok=True)
+            shutil.copy2(a, b)
+
+
 # ------------------------------------------------------------------ copying
 
 def _read_json(path):
@@ -79,12 +215,6 @@ def _read_json(path):
             return json.load(f)
     except (OSError, ValueError):
         return None
-
-
-def _write_json(path, data):
-    with open(path + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1, ensure_ascii=False)
-    os.replace(path + ".tmp", path)
 
 
 def _merge(src, dst, key):
@@ -176,8 +306,7 @@ def _folder_changed(self, context):
     from . import brands, library, ops
     adopt_custom()
     library.load()
-    brands.load()
-    brands.show(ops.state(context))
+    brands.reload(ops.state(context))
 
 
 class MATGEN_AP_preferences(bpy.types.AddonPreferences):

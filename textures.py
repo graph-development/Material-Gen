@@ -7,7 +7,7 @@ import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, StringProperty
 from bpy_extras.io_utils import ImportHelper
 
-from . import material, ops
+from . import imageio, material, ops
 from .nodekit import Kit
 
 MAPS = {
@@ -72,6 +72,7 @@ def _load(key, path, created):
     created.append(image)
     if min(image.size) < 1:
         raise ValueError(f"Could not read {os.path.basename(path)}")
+    imageio.make_relative(image)
     settings = image.colorspace_settings
     settings.is_data = key not in ("Base Color", "Emission")
     if not settings.is_data:

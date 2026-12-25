@@ -166,6 +166,7 @@ def _outline_tree():
                             ("mat", 'GeometryNodeSetMaterial', 100, -100), ("join", 'GeometryNodeJoinGeometry', 300, 0), ("out", 'NodeGroupOutput', 500, 0)):
         n[key] = t.nodes.new(kind)
         n[key].location = (x, y)
+    n["mat"].name = "Set Material"          # Blender translates the names of new nodes
     n["scale"].operation = 'SCALE'
     n["mat"].inputs["Material"].default_value = outline_material()
     link = t.links.new
@@ -183,6 +184,13 @@ def _outline_tree():
 
 def outline_of(ob):
     return next((m for m in ob.modifiers if m.type == 'NODES' and m.node_group and m.node_group.get(OUTLINE)), None)
+
+
+def ink_of(mod):
+    """Where the color of this outline is, or None."""
+    node = next((n for n in mod.node_group.nodes if n.bl_idname == 'GeometryNodeSetMaterial'), None)
+    mat = node.inputs["Material"].default_value if node else None
+    return ink(mat) if mat else None
 
 
 def thickness(mod):

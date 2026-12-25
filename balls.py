@@ -45,8 +45,7 @@ def unit():
 
 
 def scene_materials():
-    return [m for m in bpy.data.materials if not getattr(m, "is_grease_pencil", False) and not m.get(material.HELPER)
-            and not m.get(material.DELETED)]
+    return manager.shown()
 
 
 def keys(st):
@@ -240,7 +239,10 @@ def own_color(mat):
     if s is None or p is None:
         return mat.diffuse_color[:3]
     want = p["inputs"].get("Color A")
-    want = material.hex_to_linear(want) if want else material.defaults(g)["Color A"]
+    if want is None:
+        want = material.defaults(g)["Color A"]
+    elif isinstance(want, str):         # a saved preset has numbers
+        want = material.hex_to_linear(want)
     now = s.default_value
     return now[:3] if max(abs(a - b) for a, b in zip(now[:3], want[:3])) > .004 else None
 
@@ -309,6 +311,12 @@ def _tick():
         if mat.library or mat.override_library or mat.node_tree is None:
             _done.add(uid)              # linked data must not be touched
             continue
+        if mat.preview and mat.preview.is_image_custom:     # somebody's own picture: show it, never replace it
+            if mat.preview.image_size[0]:
+                _pixels[('S', uid)] = _shrink(mat.preview)
+            _done.add(uid)
+            redraw()
+            continue
         mat.asset_generate_preview()    # does not make it an asset
         _job = (uid, now)
         return .1
@@ -330,6 +338,8 @@ def _changed(scene, depsgraph):
 
 @persistent
 def _loaded(*_):
+    global _job
+    _job = None
     forget()
     _space.clear(), _corners.clear()
 
@@ -517,7 +527,8 @@ def find_view(window, mx, my):
 
 
 def pick(context, area, region, xy):
-    """(object, slot index) under a position in a 3D View, or (None, 0)."""
+    """(object, slot index) under a position in a 3D View, or (None, 0). The index is None when that part of the object
+    has its material from a modifier."""
     rv3d = region.data or area.spaces.active.region_3d
     space = area.spaces.active
     origin = view3d_utils.region_2d_to_origin_3d(region, rv3d, xy)
@@ -533,13 +544,13 @@ def pick(context, area, region, xy):
         if not ob.visible_in_viewport_get(space):
             continue
         me = ob.evaluated_get(dg).data
-        slot = 0
+        slot, mats = 0, ()
         if isinstance(me, bpy.types.Mesh) and 0 <= face < len(me.polygons):
             slot = me.polygons[face].material_index
             mats = me.materials
             if slot < len(mats) and mats[slot] and mats[slot].original.get(material.HELPER):
                 continue                # the toon outline is not the object
-        return ob, min(slot, max(0, len(ob.material_slots) - 1))
+        return ob, material.slot_of(ob, mats, slot)
     # clouds, hair and metaballs have no faces to hit: use their box on the screen
     best = None
     for ob in context.visible_objects:
@@ -606,7 +617,7 @@ class MATGEN_OT_drag(_InSidebar, bpy.types.Operator):
         if self.target:
             name = self.target.name
             if len(self.target.material_slots) > 1:
-                name += f"  ·  slot {self.slot + 1}"
+                name += "  ·  no slot here" if self.slot is None else f"  ·  slot {self.slot + 1}"
             if bpy.context.mode == 'EDIT_MESH' and self.target in bpy.context.objects_in_mode:
                 name = "Selected faces" if ops.has_faces(self.target) else name
             blf.size(0, 12 * u)

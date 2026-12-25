@@ -97,7 +97,7 @@ def request(context=None, force=False):
     if _pending:
         return
     _pending = True
-    bpy.app.timers.register(_run, first_interval=0.05)
+    bpy.app.timers.register(_run, first_interval=0.05, persistent=True)     # also when a file is opened
 
 
 def register():

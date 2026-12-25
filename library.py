@@ -10,6 +10,7 @@ import zipfile
 
 import bpy
 
+from . import storage
 from .generators import EFFECTS, GENERATORS, LAYERED, MAX_LAYERS, VOLUMES
 
 ASSETS = os.path.join(os.path.dirname(__file__), "assets")
@@ -18,6 +19,8 @@ MAX_JSON, MAX_THUMB, MAX_PRESETS = 4 * 2 ** 20, 4 * 2 ** 20, 2000
 _ID = re.compile(r"[a-z0-9_]{1,64}")
 
 presets = {}        # id -> preset; user presets have preset["user"] = True
+trouble = ""        # why the user's presets cannot be shown, for the panel
+_ids = set()        # every id in the user's file, also of presets this version cannot use
 _icons = None
 
 
@@ -98,7 +101,6 @@ def _parse(text):
 # ------------------------------------------------------------------ files
 
 def user_dir():
-    from . import storage
     return storage.folder("presets")
 
 
@@ -115,17 +117,14 @@ def user_presets():
     return [p for p in presets.values() if p.get("user")]
 
 
+def _format(items):
+    # files without layers still open in the first version
+    return 2 if any(isinstance(p, dict) and p.get("layers") for p in items) else 1
+
+
 def _dump(items):
     items = [{k: v for k, v in p.items() if k != "user"} for p in items]
-    # packs without layers still open in the first version
-    return json.dumps({"format": 2 if any(p.get("layers") for p in items) else 1, "presets": items}, indent=1, ensure_ascii=False)
-
-
-def _write_user():
-    path = _user_json()
-    with open(path + ".tmp", "w", encoding="utf-8") as f:
-        f.write(_dump(user_presets()))
-    os.replace(path + ".tmp", path)     # never leaves a half-written file
+    return json.dumps({"format": _format(items), "presets": items}, indent=1, ensure_ascii=False)
 
 
 def load():
@@ -133,27 +132,59 @@ def load():
     with open(os.path.join(ASSETS, "presets.json"), encoding="utf-8") as f:
         for p in _parse(f.read()):
             presets[p["id"]] = p
-    path = _user_json()
-    if os.path.isfile(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                for p in _parse(f.read()):
-                    if p["id"] not in presets:
-                        presets[p["id"]] = dict(p, user=True)
-        except (ValueError, OSError) as e:
-            # keep the unreadable file so saving a new preset cannot wipe it
-            n = 1
-            while os.path.exists(f"{path}.broken{n}"):
-                n += 1
-            os.replace(path, f"{path}.broken{n}")
-            print(f"Material Gen: your presets could not be read ({e}); kept as {path}.broken{n}")
+    refresh()
+
+
+def _show(items):
+    """Put the presets of the user's file into the list, in place of those that were there."""
+    for p in user_presets():
+        del presets[p["id"]]
+    _ids.clear()
+    _ids.update(str(p.get("id")) for p in items if isinstance(p, dict))
+    for p in filter(None, map(clean, items[:MAX_PRESETS])):
+        if p["id"] not in presets:
+            presets[p["id"]] = dict(p, user=True)
     _load_icons()
 
 
-def new_id(name):
+def refresh():
+    """Read My Presets again: another Blender may have changed them, or the folder is back. Changes no file.
+    Returns False when the file is there but cannot be opened right now."""
+    global trouble
+    trouble = ""
+    path = _user_json()
+    try:
+        _show((storage.read(path) or {"presets": []})["presets"])
+    except OSError as e:
+        trouble = "Your presets cannot be opened right now"
+        print(f"Material Gen: {path} cannot be opened:", e)
+        _load_icons()
+        return False
+    except ValueError as e:         # saving keeps a copy of it: see storage.change
+        trouble = "Your presets file is damaged"
+        print(f"Material Gen: {path} is damaged:", e)
+        _show([])
+    return True
+
+
+def _change(edit, saved=()):
+    """Let edit(items) change the user's file, and show what is in it then. Raises OSError."""
+    global trouble
+
+    def whole(data):
+        items = data["presets"]
+        edit(items)
+        old = data.get("format", 1)
+        data["format"] = old if isinstance(old, int) and old > FORMAT else _format(items)
+    data = storage.change(_user_json(), whole, saved)
+    trouble = ""
+    _show(data["presets"])
+
+
+def new_id(name, taken=()):
     base = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")[:48] or "preset"
     pid, n = "my_" + base, 2
-    while pid in presets:
+    while pid in presets or pid in _ids or pid in taken:
         pid, n = f"my_{base}_{n}", n + 1
     return pid
 
@@ -168,23 +199,42 @@ def thumb_target(pid):
     return os.path.join(folder, pid + ".png")
 
 
+def _has_id(raw, pid):
+    return isinstance(raw, dict) and raw.get("id") == pid
+
+
 def add_user(preset):
-    preset = dict(clean(preset), user=True)
-    presets[preset["id"]] = preset
-    _write_user()
-    _load_icons()
+    """Save a preset. One with the same id is replaced. Raises OSError."""
+    preset = clean(preset)
+
+    def edit(items):
+        for n, p in enumerate(items):
+            if _has_id(p, preset["id"]):
+                items[n] = preset
+                return
+        items.append(preset)
+    _change(edit, [preset["id"]])
 
 
 def remove_user(pid):
-    p = presets.get(pid)
-    if not p or not p.get("user"):
-        return
-    path = thumb_path(p)
-    del presets[pid]
-    _write_user()
+    """Delete a preset. Returns False when another Blender has put something else in its place. Raises OSError."""
+    shown = presets.get(pid)
+    if not shown or not shown.get("user"):
+        return False
+    refresh()
+    now = presets.get(pid)
+    if now is None:
+        return True
+    if not same_look(now, shown):
+        return False
+    path = thumb_path(now)
+
+    def edit(items):
+        items[:] = [p for p in items if not _has_id(p, pid)]
+    _change(edit)
     if os.path.isfile(path):
         os.remove(path)
-    _load_icons()
+    return True
 
 
 # ------------------------------------------------------------------ packs
@@ -215,6 +265,8 @@ def _png_ok(data):
 
 def import_pack(filepath):
     """Returns (added, already there). Nothing in the zip chooses where a file is written."""
+    refresh()
+    new, skipped, pictures = [], 0, []
     try:
         with zipfile.ZipFile(filepath) as z:
             names = set(z.namelist())
@@ -224,26 +276,27 @@ def import_pack(filepath):
             if not items:
                 raise PackError("no usable presets in this pack")
 
-            added = skipped = 0
             for p in items:
-                if any(same_look(p, q) for q in presets.values()):
+                if any(same_look(p, q) for q in [*presets.values(), *new]):
                     skipped += 1
                     continue
                 member = f"thumbnails/{p['id']}.png"
-                p = dict(p, id=new_id(p["name"]), user=True)
+                p = dict(p, id=new_id(p["name"], [q["id"] for q in new]))
                 if member in names:
                     data = _read(z, member, MAX_THUMB)
                     if _png_ok(data):
-                        with open(thumb_target(p["id"]), "wb") as f:
+                        pictures.append(thumb_target(p["id"]))
+                        with open(pictures[-1], "wb") as f:
                             f.write(data)
-                presets[p["id"]] = p
-                added += 1
-    except (zipfile.BadZipFile, ValueError, OSError, RuntimeError, NotImplementedError) as e:
-        raise PackError(str(e)) from e
-    finally:
-        _write_user()
-        _load_icons()
-    return added, skipped
+                new.append(p)
+        if new:
+            _change(lambda saved: saved.extend(new), [p["id"] for p in new])
+    except (zipfile.BadZipFile, ValueError, OSError, RuntimeError, NotImplementedError, PackError) as e:
+        for path in pictures:       # nothing was added, so these belong to no preset
+            if os.path.isfile(path):
+                os.remove(path)
+        raise e if isinstance(e, PackError) else PackError(str(e)) from e
+    return len(new), skipped
 
 
 # ------------------------------------------------------------------ icons

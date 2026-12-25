@@ -3,10 +3,11 @@ import random
 
 import bpy
 import numpy as np
-from bpy.props import EnumProperty, IntProperty, StringProperty
+from bpy.props import BoolProperty, EnumProperty, IntProperty, StringProperty
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 
 from . import core, palettes, preview
+from .. import storage
 from .props import apply_palette
 
 
@@ -16,6 +17,30 @@ def P(context):
 
 # ------------------------------------------------------------------ texture
 
+LABEL = "camo_lab_name"         # on a camo image: the name typed for it. The image can be called "Camo 2"
+
+
+def worn(ob, img):
+    """The material of this object that shows the image."""
+    users = bpy.data.user_map(subset={img})[img]
+    return next((s.material for s in ob.material_slots if s.material in users), None)
+
+
+def image_to_edit(name, context):
+    """The camo image that Generate may write over: the one on a selected object, or one that nothing uses."""
+    mine = [i for i in bpy.data.images if "camo_lab_seed" in i and i.library is None and i.get(LABEL, i.name) == name]
+    for img in mine:
+        if any(worn(ob, img) for ob in context.selected_objects):
+            return img
+    users = bpy.data.user_map(subset=set(mine)) if mine else {}
+    for img in mine:
+        if not img.use_fake_user and not any(
+                u.users if isinstance(u, bpy.types.Material) else not isinstance(u, (bpy.types.Screen, bpy.types.Scene))
+                for u in users[img]):
+            return img
+    return None
+
+
 def build_image(props, context):
     """Generate the full-size texture into a packed image datablock and return it."""
     w, h = props.output_size(context)
@@ -24,10 +49,9 @@ def build_image(props, context):
     keep = core.hole_mask(s)
     rgba = core.render_rgba(labels, [tuple(c.color) for c in props.colors], keep, w, h,
                             [c.transparent for c in props.colors])
-    name = props.image_name.strip() or "Camo"
-    img = bpy.data.images.get(name)
-    if img is not None and img.source not in {'GENERATED', 'FILE'}:
-        img = None
+    label = props.image_name.strip() or "Camo"
+    img = image_to_edit(label, context)
+    name = img.name if img else storage.free_name(label, bpy.data.images.keys())
     if img is None or tuple(img.size) != (w, h):
         new = bpy.data.images.new(name + ".tmp", w, h, alpha=True)
         if img is not None:
@@ -39,13 +63,31 @@ def build_image(props, context):
     img.pixels.foreach_set(np.ascontiguousarray(np.flipud(rgba)).ravel())
     img.update()
     img.pack()
-    img["camo_lab_seed"] = props.seed
+    img["camo_lab_seed"], img[LABEL] = props.seed, label
     return img
+
+
+def adjust_material(mat, img, projection, scale):
+    """Set the mapping of a camo material that is there already. Everything else on it stays."""
+    for tex in [n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image == img]:
+        tex.projection = 'BOX' if projection == 'BOX' else 'FLAT'
+        mapping = tex.inputs['Vector'].links[0].from_node if tex.inputs['Vector'].is_linked else None
+        if mapping is None or mapping.type != 'MAPPING':
+            continue
+        mapping.inputs['Scale'].default_value = (scale, scale, scale)
+        link = next(iter(mapping.inputs['Vector'].links), None)
+        if link and link.from_node.type == 'TEX_COORD':
+            mat.node_tree.links.new(link.from_node.outputs['Object' if projection == 'BOX' else 'UV'],
+                                    mapping.inputs['Vector'])
 
 
 def build_material(img, projection='UV', scale=1.0):
     name = f"Camo · {img.name}"
-    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat = bpy.data.materials.get(name)
+    if mat is not None and mat in bpy.data.user_map(subset={img})[img]:
+        adjust_material(mat, img, projection, scale)
+        return mat
+    mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -109,9 +151,15 @@ class CAMOLAB_OT_generate(bpy.types.Operator):
         img = build_image(props, context)
         applied = 0
         if props.apply_material:
-            mat = build_material(img, props.projection, props.tex_scale)
+            mat = None
             for obj in context.selected_objects:
-                applied += assign_material(obj, mat)
+                own = worn(obj, img)
+                if own:
+                    adjust_material(own, img, props.projection, props.tex_scale)
+                    applied += 1
+                else:
+                    mat = mat or build_material(img, props.projection, props.tex_scale)
+                    applied += assign_material(obj, mat)
         for area in (context.screen.areas if context.screen else ()):
             if area.type == 'IMAGE_EDITOR':
                 area.spaces.active.image = img
@@ -264,24 +312,37 @@ class CAMOLAB_OT_palette_save(bpy.types.Operator):
     bl_label = "Save Palette"
     bl_description = "Save these colours as one of your palettes"
     name: StringProperty(name="Name", default="My Palette")
+    replace: BoolProperty(name="Replace Same Name", default=False, options={'SKIP_SAVE'},
+                          description="Overwrite your palette with this name")
 
     def invoke(self, context, event):
+        self.name = palettes.free_name("My Palette")
         return context.window_manager.invoke_props_dialog(self)
 
     def execute(self, context):
         name = self.name.strip()
         if not name:
             return {'CANCELLED'}
+        if not P(context).colors:
+            self.report({'ERROR'}, "Add at least one colour")
+            return {'CANCELLED'}
         if name in palettes.BUILTIN:
-            name += " (copy)"
-        user = palettes.load_user()
-        user[name] = P(context).palette_data()
-        palettes.save_user(user)
+            name = palettes.free_name(name + " (copy)")
+        elif name in palettes.taken() and not self.replace:
+            self.report({'ERROR'}, f"You already have a palette called '{name}'. "
+                                   "Use another name or tick Replace Same Name")
+            return {'CANCELLED'}
+        try:
+            palettes.save_user({name: P(context).palette_data()})
+        except OSError as e:
+            self.report({'ERROR'}, f"Could not save the palette: {e}")
+            return {'CANCELLED'}
         try:
             P(context).palette = name
         except TypeError:
             pass
-        self.report({'INFO'}, f"Saved palette '{name}'")
+        away = storage.away()
+        self.report({'WARNING' if away else 'INFO'}, f"Saved palette '{name}'{away}")
         return {'FINISHED'}
 
 
@@ -298,10 +359,12 @@ class CAMOLAB_OT_palette_delete(bpy.types.Operator):
         return context.window_manager.invoke_confirm(self, event)
 
     def execute(self, context):
-        user = palettes.load_user()
         name = P(context).palette
-        user.pop(name, None)
-        palettes.save_user(user)
+        try:
+            palettes.save_user({}, [name])
+        except OSError as e:
+            self.report({'ERROR'}, f"Could not delete the palette: {e}")
+            return {'CANCELLED'}
         self.report({'INFO'}, f"Deleted palette '{name}'")
         return {'FINISHED'}
 
@@ -339,13 +402,20 @@ class CAMOLAB_OT_palette_import(bpy.types.Operator, ImportHelper):
         if not found:
             self.report({'ERROR'}, "No palette in that file")
             return {'CANCELLED'}
-        user = palettes.load_user()
+        mine, new = palettes.load_user(), {}
         for name, cols in found:
-            user[name] = cols
-        palettes.save_user(user)
+            if mine.get(name) != cols:      # the very same palette is not added twice
+                new[storage.free_name(name, [*palettes.taken(), *new])] = cols
+        try:
+            if new:
+                palettes.save_user(new)
+        except OSError as e:
+            self.report({'ERROR'}, f"Could not save the palette: {e}")
+            return {'CANCELLED'}
         apply_palette(P(context), found[0][1])
         preview.request(context)
-        self.report({'INFO'}, f"Imported {len(found)} palette(s)")
+        away = storage.away() if new else ""
+        self.report({'WARNING' if away else 'INFO'}, f"Imported {', '.join(new) or found[0][0]}{away}")
         return {'FINISHED'}
 
 

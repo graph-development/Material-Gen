@@ -43,7 +43,7 @@ Free and open source (GPL) · Blender 4.2+ · Windows, macOS, Linux
 
 ## Install
 
-1. Download `Material_Gen_v1.2.0.zip` from the [latest release](https://github.com/graph-development/Material-Gen/releases/latest). **Don't unzip it.**
+1. Download `Material_Gen_v1.2.1.zip` from the [latest release](https://github.com/graph-development/Material-Gen/releases/latest). **Don't unzip it.**
 2. In Blender: **Edit › Preferences › Get Extensions › ⌄ (top right) › Install from Disk…**
 3. Choose the ZIP. In the 3D view, press **N** and click the **Material Gen** tab.
 

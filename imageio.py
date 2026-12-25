@@ -8,6 +8,15 @@ import bpy
 import numpy as np
 
 
+def make_relative(image):
+    """Remember an image file by its place next to the .blend, so that both can move together."""
+    if bpy.data.is_saved and bpy.context.preferences.filepaths.use_relative_paths and not image.filepath.startswith("//"):
+        try:
+            image.filepath = bpy.path.relpath(image.filepath)
+        except ValueError:          # on another drive in Windows
+            pass
+
+
 def to_srgb(x):
     x = np.clip(x, 0, 1)
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - 0.055)

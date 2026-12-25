@@ -1,9 +1,9 @@
 """Built-in palettes plus user palettes saved as JSON in the extension's user folder."""
 
-import json
 import os
 
-import bpy
+from . import core
+from .. import storage
 
 # name -> list of (hex, weight)
 BUILTIN = {
@@ -20,29 +20,51 @@ DEFAULT = "Forest Pixel (Standard)"
 
 
 def _user_file():
-    from .. import storage
     return os.path.join(storage.folder("camo"), "palettes.json")
 
 
-def load_user():
-    path = _user_file()
-    if not os.path.isfile(path):
-        return {}
+def _saved():
+    """Everything in the user's file, also what cannot be used. The file is never changed here."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        return {k: [(c["hex"], c.get("weight", 20), c.get("transparent", False)) for c in v]
-                for k, v in data.items()}
-    except Exception:
+        return storage.read(_user_file()) or {}
+    except (OSError, ValueError):       # cannot be opened now, or damaged: saving deals with it, see storage.change
         return {}
 
 
-def save_user(palettes):
-    path = _user_file()
-    data = {k: [{"hex": h, "weight": w, "transparent": bool(t)} for h, w, t in v]
-            for k, v in palettes.items()}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+def _colors(raw):
+    """The usable colors of one saved palette."""
+    out = []
+    for c in raw if isinstance(raw, list) else ():
+        try:
+            core.hex_to_rgb(c["hex"])
+            out.append((c["hex"], int(c.get("weight", 20)), bool(c.get("transparent", False))))
+        except (TypeError, KeyError, ValueError, AttributeError, OverflowError):
+            continue
+    return out
+
+
+def load_user():
+    found = {name: _colors(raw) for name, raw in _saved().items()}
+    return {name: colors for name, colors in found.items() if colors}
+
+
+def save_user(new, gone=()):
+    """Write these palettes and take out the names in gone. Everything else in the file stays. Raises OSError."""
+    def edit(data):
+        for name in gone:
+            data.pop(name, None)
+        for name, colors in new.items():
+            data[name] = [{"hex": h, "weight": w, "transparent": bool(t)} for h, w, t in colors]
+    storage.change(_user_file(), edit, list(new))
+
+
+def taken():
+    """Every name that is in use."""
+    return [*BUILTIN, *_saved()]
+
+
+def free_name(name):
+    return storage.free_name(name, taken())
 
 
 def all_palettes():

@@ -1,6 +1,7 @@
 """Operators for stacking materials and painting their masks."""
 
 import bpy
+import numpy as np
 from bpy.app.handlers import persistent
 from bpy.props import BoolProperty, EnumProperty, IntProperty
 
@@ -8,6 +9,8 @@ from . import bake, library, material, ops
 from .generators import MASKS, MAX_LAYERS, VOLUMES
 
 IS_MASK = "materials_gen_mask"
+_loose = {}         # mask -> True: has strokes that are not stored; False: stored, but maybe in no undo step
+_before = {}        # mask -> what it was right before an undo or redo
 
 # id: (label, description, mask values that differ from "everything off")
 TYPES = {
@@ -119,6 +122,7 @@ class MATGEN_OT_layer_remove(_OnLayer, bpy.types.Operator):
         index = ops.chosen(context)[0]
         if context.mode == 'PAINT_TEXTURE':
             bpy.ops.object.mode_set(mode='OBJECT')
+        keep_strokes()
         material.remove_layer(ops.active_material(context), index - 1)
         material.sync_displacement(ops.active_material(context))
         ops.state(context).layer = index - 1
@@ -200,6 +204,24 @@ def new_mask(ob, mat, mix):
     return tex
 
 
+def mask_uv(ob, name):
+    """Choose the UV map a mask reads. The material can be on objects whose maps have other names: then the mesh gets
+    a copy of its own map under that name."""
+    uvs = ob.data.uv_layers
+    if not name:                # the mask reads the map each object is shown with
+        name = next((u.name for u in uvs if u.active_render), "")
+    if name not in uvs:
+        try:
+            own = bake.pick_uv(ob, 'ACTIVE')
+        except bake.BakeError:
+            own = bake.pick_uv(ob, 'NEW')
+        if own != name:
+            uvs.active = uvs[own]
+            if uvs.new(name=name) is None:
+                raise bake.BakeError("the mesh already has the maximum of 8 UV maps")
+    uvs.active = uvs[name]
+
+
 class MATGEN_OT_mask_paint(_OnLayer, bpy.types.Operator):
     bl_idname = "materials_gen.mask_paint"
     bl_label = "Paint Mask"
@@ -220,9 +242,9 @@ class MATGEN_OT_mask_paint(_OnLayer, bpy.types.Operator):
     def execute(self, context):
         if context.mode == 'PAINT_TEXTURE':
             bpy.ops.object.mode_set(mode='OBJECT')
-        material.listen(bpy.app.handlers.save_pre, _before_save)
+        _listen()
         ob, mat, mix = context.object, ops.active_material(context), ops.chosen(context)[2]
-        tex = material.mask_node(mat, mix)
+        tex, new = material.mask_node(mat, mix), False
         if tex is None or tex.image is None:
             if tex is not None:
                 mat.node_tree.nodes.remove(tex)
@@ -231,12 +253,18 @@ class MATGEN_OT_mask_paint(_OnLayer, bpy.types.Operator):
             except bake.BakeError as e:
                 self.report({'ERROR'}, f"Cannot paint here: {e}")
                 return {'CANCELLED'}
+            new = True
         if mask_type(mix) != 'PAINTED':
             material.set_values(mix, mask_values('PAINTED'))
         # paint into the UV map the mask reads
         uv = tex.inputs[0].links[0].from_node.uv_map if tex.inputs[0].is_linked else ""
-        if uv in ob.data.uv_layers:
-            ob.data.uv_layers.active = ob.data.uv_layers[uv]
+        try:
+            mask_uv(ob, uv)
+        except bake.BakeError as e:
+            self.report({'ERROR'}, f"Cannot paint here: {e}")
+            return {'CANCELLED'}
+        if new:
+            _step()             # without it Blender 4.2 loses the strokes with an undo
         mat.node_tree.nodes.active = tex
         settings = context.scene.tool_settings
         settings.image_paint.mode = 'IMAGE'
@@ -253,6 +281,7 @@ class MATGEN_OT_mask_done(bpy.types.Operator):
     bl_idname = "materials_gen.mask_done"
     bl_label = "Finish Painting"
     bl_description = "Go back to Object Mode. The mask is stored in the .blend"
+    bl_options = {'UNDO'}
 
     @classmethod
     def poll(cls, context):
@@ -261,12 +290,14 @@ class MATGEN_OT_mask_done(bpy.types.Operator):
     def execute(self, context):
         bpy.ops.object.mode_set(mode='OBJECT')
         pack_masks()
+        _loose.clear()          # this operator makes an undo step
         return {'FINISHED'}
 
 
 class MATGEN_OT_mask_fill(_OnLayer, bpy.types.Operator):
     bl_idname = "materials_gen.mask_fill"
     bl_label = "Fill Mask"
+    bl_options = {'REGISTER'}       # makes its own undo step, before it goes back to painting
     value: EnumProperty(items=[('WHITE', "Fill", ""), ('BLACK', "Clear", "")])
 
     @classmethod
@@ -277,25 +308,140 @@ class MATGEN_OT_mask_fill(_OnLayer, bpy.types.Operator):
         tex = material.mask_node(ops.active_material(context), ops.chosen(context)[2])
         if tex is None or tex.image is None:
             return {'CANCELLED'}
-        v, image = float(self.value == 'WHITE'), tex.image
-        import numpy as np
+        v, image, painting = float(self.value == 'WHITE'), tex.image, context.mode == 'PAINT_TEXTURE'
+        if painting:
+            bpy.ops.object.mode_set(mode='OBJECT')
+        keep_strokes(painting)
+        # a new picture: Blender's own undo of a brush stroke would bring back what was here before the Fill or Clear
+        old, image = image, image.copy()
         px = np.full(image.size[0] * image.size[1] * 4, v, np.float32)
         px[3::4] = 1.0
         image.pixels.foreach_set(px)
         image.update()
         image.pack()
+        old.user_remap(image)
+        bpy.data.images.remove(old)
+        _step("Fill Mask" if v else "Clear Mask")
+        if painting:
+            bpy.ops.object.mode_set(mode='TEXTURE_PAINT')
         return {'FINISHED'}
 
 
+def _step(text="Paint Mask"):
+    """An undo step in the middle of an operator."""
+    if not bpy.app.background:
+        bpy.ops.ed.undo_push(message=text)
+
+
+def _masks():
+    return [i for i in bpy.data.images if i.get(IS_MASK) and i.library is None]
+
+
+def _picture(image):
+    """The picture file stored in the .blend, or None."""
+    return image.packed_file.data if image.packed_file else None
+
+
 def pack_masks():
-    for image in bpy.data.images:
-        if image.get(IS_MASK) and image.is_dirty and image.library is None:
+    """Store painted strokes in the .blend."""
+    for image in _masks():
+        if image.has_data and (image.is_dirty or _loose.get(image.session_uid)):
+            if not image.is_dirty:      # Blender would look for a file then
+                image.pixels[0] = image.pixels[0]
             image.pack()
+            _loose[image.session_uid] = False
+
+
+def keep_strokes(always=False):
+    """Before something writes over a mask or deletes it: make sure that Undo finds the strokes again. Not in paint
+    mode: there Blender 4.2 makes a step that only knows brush strokes."""
+    pack_masks()
+    if _loose or always:
+        _loose.clear()
+        _step()
+
+
+def own_masks(mat):
+    """Give a copied material its own copy of every mask picture."""
+    for tex in mat.node_tree.nodes if mat.node_tree else ():
+        if tex.type == 'TEX_IMAGE' and tex.get(material.ROLE) == "mask" and tex.image:
+            tex.image = tex.image.copy()
+            tex.image.name = f"{mat.name} Mask"
 
 
 @persistent
 def _before_save(*_):
     pack_masks()                # Blender does not store painted pixels by itself
+
+
+def _remember(painting):
+    _before.clear()
+    for image in _masks():
+        px, loose = None, image.is_dirty or _loose.get(image.session_uid, False)
+        if loose and image.has_data and not painting:
+            px = np.empty(len(image.pixels), np.float32)
+            image.pixels.foreach_get(px)
+        _before[image.session_uid] = (_picture(image), loose, px)
+
+
+def _compare():
+    """After an undo or redo. Blender takes care of brush strokes, but it forgets which of them are not stored yet
+    and sometimes loses them."""
+    for image in _masks():
+        uid = image.session_uid
+        picture, loose, px = _before.get(uid, (None, False, None))
+        if uid not in _before:          # it came back
+            _show_stored(image)
+            _loose.pop(uid, None)
+        elif image.has_data:
+            if loose or _picture(image) != picture:
+                _loose[uid] = True
+        elif px is not None:
+            image.pixels.foreach_set(px)
+            image.update()
+        elif picture and not loose and _picture(image) != picture:
+            image.source = 'FILE'
+            image.pack(data=picture, data_len=len(picture))
+            _show_stored(image)
+            _loose[uid] = False
+        else:
+            _loose.pop(uid, None)
+    _before.clear()
+
+
+def _show_stored(image):
+    image.buffers_free()
+    image.pixels[0]             # read it now: after one more undo it may not be stored
+    image.update()
+
+
+@persistent
+def _before_undo(*_):
+    _remember(bpy.context.mode == 'PAINT_TEXTURE')      # then the step can be a stroke
+
+
+@persistent
+def _after_undo(*_):
+    _compare()
+
+
+@persistent
+def _before_redo(*_):
+    _remember(False)
+
+
+@persistent
+def _after_redo(*_):
+    _compare()
+
+
+HANDLERS = (("save_pre", _before_save), ("undo_pre", _before_undo), ("redo_pre", _before_redo),
+            ("undo_post", _after_undo), ("redo_post", _after_redo))
+
+
+def _listen():
+    for name, function in HANDLERS:
+        material.listen(getattr(bpy.app.handlers, name), function)
 
 
 classes = (MATGEN_OT_layer_add, MATGEN_OT_layer_select, MATGEN_OT_layer_remove, MATGEN_OT_layer_move,
@@ -305,9 +451,10 @@ _register, _unregister = bpy.utils.register_classes_factory(classes)
 
 def register():
     _register()
-    material.listen(bpy.app.handlers.save_pre, _before_save)
+    _listen()
 
 
 def unregister():
-    material.unlisten(bpy.app.handlers.save_pre, _before_save)
+    for name, function in HANDLERS:
+        material.unlisten(getattr(bpy.app.handlers, name), function)
     _unregister()

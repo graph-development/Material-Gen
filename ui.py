@@ -89,6 +89,8 @@ class MATGEN_PT_brand(_Panel, bpy.types.Panel):
 
     def draw(self, context):
         st, layout = ops.state(context), self.layout
+        if brands.trouble:
+            layout.label(text=brands.trouble, icon='ERROR')
         row = layout.row(align=True)
         if brands.brands:
             row.prop(st, "brand", text="")
@@ -328,7 +330,7 @@ class MATGEN_PT_effects(_MaterialPanel, bpy.types.Panel):
             col = layout.column()
             col.use_property_split = True
             col.prop(*effects.thickness(mod), text="Thickness")
-            ink = effects.ink(mod.node_group.nodes.get("Set Material").inputs["Material"].default_value)
+            ink = effects.ink_of(mod)
             if ink:
                 col.prop(ink, "default_value", text="Ink")
 
@@ -408,6 +410,8 @@ class MATGEN_PT_presets(_Panel, bpy.types.Panel):
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):
+        if library.trouble:
+            self.layout.label(text=library.trouble, icon='ERROR')
         col = self.layout.column(align=True)
         row = col.row(align=True)
         row.operator("materials_gen.save_preset", icon='ADD')

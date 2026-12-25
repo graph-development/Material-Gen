@@ -5,7 +5,7 @@ import re
 import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
 
-from . import material, ops
+from . import layers, material, ops
 
 
 def editable(item):
@@ -21,9 +21,15 @@ def current(context):
     return chosen(ops.state(context))
 
 
+def shown():
+    """The materials that In This Scene shows as balls: not Blender's drawing materials, nor the ink of the outline."""
+    return [m for m in bpy.data.materials if not getattr(m, "is_grease_pencil", False) and not m.get(material.HELPER)
+            and not m.get(material.DELETED)]
+
+
 def chosen(state):
     mats = [m for m in bpy.data.materials if not m.get(material.DELETED)]
-    return next((m for m in mats if m.session_uid == state.material_uid), mats[0] if mats else None)
+    return next((m for m in mats if m.session_uid == state.material_uid), None) or next(iter(shown()), None)
 
 
 def remember(state):
@@ -56,7 +62,8 @@ def pick_set(self, value):
 
 
 def choose_first(context):
-    ops.state(context).material_index = next((n for n, m in enumerate(bpy.data.materials) if not m.get(material.DELETED)), 0)
+    first = next(iter(shown()), None)
+    ops.state(context).material_uid = first.session_uid if first else 0
 
 
 # Compare stored settings, including nested structures like ramps and image users.
@@ -220,16 +227,26 @@ class MATGEN_OT_put(_OnCurrent, bpy.types.Operator):
     bl_description = "Put this material on the selected objects, or on the selected faces in Edit Mode"
 
     def execute(self, context):
-        mat, n = current(context), 0
+        mat, n, done = current(context), 0, set()
+        if mat not in shown():
+            self.report({'ERROR'}, f"'{mat.name}' is not made for objects. Choose a ball")
+            return {'CANCELLED'}
         if context.mode == 'EDIT_MESH':
             for ob in context.objects_in_mode_unique_data:
-                n += bool(_can_hold(ob) and ops.has_faces(ob) and ops.put_on_faces(ob, mat))
-        else:
-            for ob in context.selected_objects:
-                if _can_hold(ob):
-                    ops.put_on_object(ob, mat, 'ACTIVE')
+                if _can_hold(ob) and ops.has_faces(ob) and ops.put_on_faces(ob, mat):
                     material.sync_normals(ob)
                     n += 1
+        else:
+            for ob in context.selected_objects:
+                if not _can_hold(ob):
+                    continue
+                # objects that share a mesh also share its slots: touch those once
+                if ob.data not in done or any(s.link == 'OBJECT' for s in ob.material_slots):
+                    ops.put_on_object(ob, mat, ops.state(context).target)
+                done.add(ob.data)
+                n += 1
+            for ob in context.selected_objects:
+                material.sync_normals(ob)
         if not n:
             self.report({'ERROR'}, "Select an object, or faces in Edit Mode")
             return {'CANCELLED'}
@@ -266,7 +283,9 @@ class MATGEN_OT_duplicate(_OnCurrent, bpy.types.Operator):
     bl_description = "Make a copy that you can change without changing this one"
 
     def execute(self, context):
+        layers.pack_masks()
         mat = current(context).copy()
+        layers.own_masks(mat)
         if mat.asset_data:
             mat.asset_clear()
         ops.state(context).material_index = list(bpy.data.materials).index(mat)

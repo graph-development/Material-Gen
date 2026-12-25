@@ -60,7 +60,17 @@ class MATGEN_PG_color(bpy.types.PropertyGroup):
                                description="Click to change. Saved right away", update=lambda self, context: brands.edited(self, context))
 
 
+def refresh(state):
+    """Read My Presets again, because another Blender may have changed them, and keep the same preset chosen."""
+    pid = state.preset
+    ok = library.refresh()
+    select(state, pid)
+    return ok
+
+
 def _filtered(self, context):
+    if library.trouble and self.category == 'MINE':
+        library.refresh()           # perhaps the file can be opened again
     select(self, self.current)
 
 
@@ -93,6 +103,7 @@ class MATGEN_PG_state(bpy.types.PropertyGroup):
     brand: EnumProperty(name="Brand", items=lambda self, context: brands.items(self, context),
                         update=lambda self, context: brands.show(self), description="Client whose colors are shown")
     brand_colors: CollectionProperty(type=MATGEN_PG_color)
+    brand_shown: StringProperty()       # the brand these boxes were filled from
     brand_turn: IntProperty()
     material_index: IntProperty(min=0, options={'SKIP_SAVE'}, update=lambda self, context: manager().remember(self))
     material_uid: IntProperty(options={'SKIP_SAVE'})

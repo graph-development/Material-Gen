@@ -1,12 +1,13 @@
 import os
 import random
+import re
 
 import bmesh
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 
-from . import bake, library, material, props, studio
+from . import bake, library, material, props, storage, studio
 
 TYPES = {'MESH', 'CURVE', 'SURFACE', 'META', 'FONT', 'CURVES', 'POINTCLOUD', 'VOLUME'}
 
@@ -94,18 +95,37 @@ def has_faces(ob):
     return ob.type == 'MESH' and any(f.select for f in bmesh.from_edit_mesh(ob.data).faces)
 
 
+def _same(a, b, seeds=True):
+    """Two materials that came from the same preset and still look the same."""
+    looks = [material.to_preset(m, "", "") for m in (a, b)]
+    if not seeds:
+        for look in looks:
+            for part in (look, *look.get("layers", ())):
+                part["inputs"].pop("Seed", None)
+    return (looks[0] == looks[1] and a.displacement_method == b.displacement_method
+            and len(a.node_tree.links) == len(b.node_tree.links) and a.node_tree.animation_data is None)
+
+
+def untouched(mat):
+    """True for a material that is still exactly what its preset gives, so that nothing is lost without it."""
+    preset = library.presets.get(mat.get("materials_gen_preset", ""))
+    if not preset or not re.fullmatch(re.escape(preset["name"]) + r"(\.\d+)?", mat.name):
+        return False
+    fresh = material.build(preset)
+    same = _same(mat, fresh, seeds=False) and len(mat.node_tree.nodes) == len(fresh.node_tree.nodes)
+    bpy.data.materials.remove(fresh)
+    return same
+
+
 def from_library(preset, unique=False):
     """A material for a preset. An untouched one that is already in the project is used again."""
     mat = material.build(preset)
     if unique:
         reseed(mat)
         return mat
-    look = material.to_preset(mat, "", "")
     for old in bpy.data.materials:
         if (old != mat and not old.get(material.DELETED) and old.get("materials_gen_preset") == preset["id"] and old.library is None and old.is_editable
-                and material.generator_of(old) and material.to_preset(old, "", "") == look
-                and old.displacement_method == mat.displacement_method and len(old.node_tree.links) == len(mat.node_tree.links)
-                and old.node_tree.animation_data is None):
+                and material.generator_of(old) and _same(old, mat)):
             bpy.data.materials.remove(mat)
             return old
     return mat
@@ -126,6 +146,8 @@ def drop(context, ob, slot, mat=None, preset=None):
         faces = []
     if not all(o.is_editable and o.data.is_editable for o in faces or [ob]):
         raise DropError(f"'{ob.name}' is linked from another file and cannot be edited")
+    if slot is None and not faces:
+        raise DropError(f"This part of '{ob.name}' gets its material from a modifier, not from a slot of the object")
     if remove and not faces and (not ob.material_slots or ob.material_slots[slot].material is None):
         raise DropError(f"'{ob.name}' has no material there")
     if preset:
@@ -189,8 +211,8 @@ class MATGEN_OT_apply(bpy.types.Operator):
         for ob in pool:
             material.sync_normals(ob)
         for mat in set(replaced):
-            # tidy up our own leftovers while browsing; never anyone else's materials
-            if mat and mat.users == 0 and mat.library is None and material.generator_of(mat):
+            # tidy up our own leftovers while browsing; never anyone else's materials, or one that was changed
+            if mat and mat.users == 0 and mat.library is None and material.generator_of(mat) and untouched(mat):
                 material.remove(mat)
         if not count:
             self.report({'ERROR'}, "Selected objects are linked and cannot be edited" if skipped else
@@ -253,10 +275,15 @@ class MATGEN_OT_copy_settings(_NeedsMaterial, bpy.types.Operator):
         values = [material.get_values(node) for node in nodes(src)]
         for v in values:
             v.pop("Seed", None)
+        film = material.to_preset(src, "", "").get("effects")
         for mat in selected_materials(context):
             if mat != src and material.signature(mat) == kind:
                 for node, v in zip(nodes(mat), values):
                     material.set_values(node, v)
+                if film:
+                    material.add_effects(mat, film)
+                else:
+                    material.remove_effects(mat)
                 material.sync_displacement(mat)
                 n += 1
         self.report({'INFO'}, f"Updated {n} other material{'s' * (n != 1)}")
@@ -284,6 +311,12 @@ class MATGEN_OT_reset(_NeedsMaterial, bpy.types.Operator):
         if index == 0:
             wear = material.nodes_of(mat)[1]
             material.set_values(wear, {**material.defaults(wear), **material.weathering_of(preset)})
+            if preset.get("effects") and not material.is_volume(mat):
+                usual = material.defaults(material.add_effects(mat))
+                own = material.gen.EFFECT_MAIN + material.gen.EFFECT_LIGHT
+                material.add_effects(mat, {**{k: usual[k] for k in own if k in usual}, **preset["effects"]})
+            else:
+                material.remove_effects(mat)
         elif "mix" in entry:
             material.set_values(mix, {**material.defaults(mix), **entry["mix"]})
         material.sync_displacement(mat)
@@ -427,6 +460,11 @@ class MATGEN_OT_bake(bpy.types.Operator):
             raise bake.BakeError(f"Cannot bake '{ob.name}': {bake.problem(ob)}")
         return os.path.abspath(bpy.path.abspath(st.folder)), jobs
 
+    @staticmethod
+    def extra(st, ob):
+        """Maps that are not ticked but that Apply Baked Material needs for this object."""
+        return bake.needed(ob) - st.maps() if st.use_result else set()
+
     def invoke(self, context, event):
         try:
             folder, jobs = self.plan(context)
@@ -434,7 +472,7 @@ class MATGEN_OT_bake(bpy.types.Operator):
             self.report({'ERROR'}, str(e))
             return {'CANCELLED'}
         st = context.scene.materials_gen_bake
-        old = [n for _, stem in jobs for n in bake.file_names(stem, st.maps(), st.orm, st.format).values()
+        old = [n for ob, stem in jobs for n in bake.file_names(stem, st.maps() | self.extra(st, ob), st.orm, st.format).values()
                if os.path.exists(os.path.join(folder, n))]
         if old:
             return context.window_manager.invoke_confirm(
@@ -462,18 +500,24 @@ class MATGEN_OT_bake(bpy.types.Operator):
         def step():
             ticks[0] += 1
             wm.progress_update(ticks[0])
-        wm.progress_begin(0, len(jobs) * len(maps))
+        extras = {stem: self.extra(st, ob) for ob, stem in jobs}
+        wm.progress_begin(0, sum(len(maps | e) for e in extras.values()))
         try:
             for ob, stem in jobs:
                 try:
-                    baked, info = bake.bake_object(ob, maps, size, samples, uv, directx, device, step)
-                    paths = bake.save(folder, stem, baked, wanted, ext, orm)
+                    baked, info = bake.bake_object(ob, maps | extras[stem], size, samples, uv, directx, device, step)
+                    files = bake.fit(baked, info, ext, wanted, extras[stem])
+                    paths = bake.save(folder, stem, baked, files, ext, orm)
                 except (bake.BakeError, OSError, RuntimeError) as e:
                     failed.append(f"{ob.name}: {e}")
                     continue
                 done += 1
                 if 'HEIGHT' in wanted:
                     notes.append(f"{stem} height range {info['height_range']:.4f}")
+                if files - wanted:
+                    notes.append(f"{stem} also needed " + ", ".join(bake.MAPS[k][0] for k in bake.MAPS if k in files - wanted))
+                if info["glow"] > 1:
+                    notes.append(f"{stem} glow strength {info['glow']:.2f}, as a PNG holds at most 1")
                 if info["skipped_faces"]:
                     notes.append(f"{stem}: faces with other materials were left out")
                 if apply:
@@ -523,6 +567,9 @@ class MATGEN_OT_save(bpy.types.Operator):
         if not name:
             self.report({'ERROR'}, "Type a name")
             return {'CANCELLED'}
+        if not props.refresh(state(context)):
+            self.report({'ERROR'}, f"Nothing was saved. {library.trouble}")
+            return {'CANCELLED'}
         old = library.find_user(name)
         if old and not self.replace:
             self.report({'ERROR'}, f"You already have a preset called '{old['name']}'. "
@@ -537,17 +584,22 @@ class MATGEN_OT_save(bpy.types.Operator):
             studio.render(mat, library.thumb_target(pid))
         except Exception as e:      # a preset without a picture is better than no preset
             self.report({'WARNING'}, f"Thumbnail failed: {e}")
-        library.add_user(material.to_preset(mat, name, pid))
+        try:
+            library.add_user(material.to_preset(mat, name, pid))
+        except OSError as e:
+            self.report({'ERROR'}, f"Could not save the preset: {e}")
+            return {'CANCELLED'}
         mat["materials_gen_preset"] = pid
         for n, node in enumerate(material.generators_in(mat)):
             node[material.FROM_PRESET], node[material.FROM_INDEX] = pid, n
         st = state(context)
         st.search, st.category = "", 'MINE'
         props.select(st, pid)
+        away = storage.away()
         if linked:
-            self.report({'WARNING'}, f"Saved '{name}', but not what is plugged into: {', '.join(linked)}")
+            self.report({'WARNING'}, f"Saved '{name}', but not what is plugged into: {', '.join(linked)}" + (f". It is{away}" if away else ""))
         else:
-            self.report({'INFO'}, f"Saved '{name}'")
+            self.report({'WARNING' if away else 'INFO'}, f"Saved '{name}'{away}")
         return {'FINISHED'}
 
 
@@ -570,8 +622,16 @@ class MATGEN_OT_delete(bpy.types.Operator):
             confirm_text="Delete", icon='WARNING')
 
     def execute(self, context):
-        library.remove_user(state(context).preset)
-        props.select(state(context))
+        st = state(context)
+        try:
+            done = library.remove_user(st.preset)
+        except OSError as e:
+            self.report({'ERROR'}, f"Could not delete the preset: {e}")
+            return {'CANCELLED'}
+        props.select(st)
+        if not done:
+            self.report({'ERROR'}, "Your presets were changed by another Blender. Choose the preset again")
+            return {'CANCELLED'}
         return {'FINISHED'}
 
 
@@ -624,7 +684,8 @@ class MATGEN_OT_import(bpy.types.Operator, ImportHelper):
         if added:
             st.search, st.category = "", 'MINE'
         props.select(st, st.current)
-        self.report({'INFO'}, f"Added {added}, already had {skipped}")
+        away = storage.away() if added else ""
+        self.report({'WARNING' if away else 'INFO'}, f"Added {added}, already had {skipped}" + (f". Saved{away}" if away else ""))
         return {'FINISHED'}
 
 

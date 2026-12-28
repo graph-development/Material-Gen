@@ -43,7 +43,7 @@ Free and open source (GPL) · Blender 4.2+ · Windows, macOS, Linux
 
 ## Install
 
-1. Download `Material_Gen_v1.2.1.zip` from the [latest release](https://github.com/graph-development/Material-Gen/releases/latest). **Don't unzip it.**
+1. Download `Material_Gen_v1.2.2.zip` from the [latest release](https://github.com/graph-development/Material-Gen/releases/latest). **Don't unzip it.**
 2. In Blender: **Edit › Preferences › Get Extensions › ⌄ (top right) › Install from Disk…**
 3. Choose the ZIP. In the 3D view, press **N** and click the **Material Gen** tab.
 
@@ -82,7 +82,7 @@ https://graph-development.github.io/blender-addon-updates/index.json
 
 Copyright (C) 2026 Graph Dev. Material Gen is licensed under the [GNU General Public License v3.0 or later](LICENSE). Anyone who shares or sells a version must keep it under the GPL and provide the source code. The no-resale line above is a request from us and does not change the license. See [NOTICE.txt](NOTICE.txt).
 
-## Support
+## Questions and bugs
 
 Questions or bugs: open an [Issue](https://github.com/graph-development/blender-addon-updates/issues)
 

@@ -45,7 +45,7 @@ class MATGEN_PT_browser(_Panel, bpy.types.Panel):
     bl_label = "Material Gen"
 
     def draw_header_preset(self, context):
-        links.help_button(self.layout, text="", icon='QUESTION', emboss=False)
+        links.guide_button(self.layout, text="", icon='QUESTION', emboss=False)
 
     def draw(self, context):
         st, layout = ops.state(context), self.layout

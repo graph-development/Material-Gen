@@ -327,6 +327,7 @@ class MATGEN_AP_preferences(bpy.types.AddonPreferences):
         row.enabled = False
         row.label(text="In use: " + root(), icon='FILE_FOLDER')
         gt_updates.draw_preferences(layout)
+        links.guide_button(layout)
         links.help_button(layout)
 
 

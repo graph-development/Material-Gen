@@ -1,6 +1,6 @@
 """Material Gen: a browser of procedural materials with live controls."""
 
-from . import storage, library, brands, props, ops, layers, manager, effects, textures, balls, ui, camo
+from . import storage, library, brands, props, ops, layers, manager, effects, textures, balls, title_buttons, ui, camo
 from . import gt_updates
 
 _modules = (storage, library, brands, props, ops, layers, manager, effects, textures, balls, ui, camo)
@@ -14,5 +14,6 @@ def register():
 
 def unregister():
     gt_updates.unregister()
+    title_buttons.unregister()
     for m in reversed(_modules):
         m.unregister()

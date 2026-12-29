@@ -1,6 +1,6 @@
 import bpy
 
-from . import bake, balls, brands, effects, layers, library, links, material, ops, storage, textures
+from . import bake, balls, brands, effects, layers, library, links, material, ops, storage, textures, title_buttons
 from . import gt_updates
 from .generators import CATEGORIES, CLEAR, EFFECT_LIGHT, EFFECT_MAIN, MAIN, MASKS, TAG, UNUSED
 
@@ -45,7 +45,8 @@ class MATGEN_PT_browser(_Panel, bpy.types.Panel):
     bl_label = "Material Gen"
 
     def draw_header_preset(self, context):
-        links.guide_button(self.layout, text="", icon='QUESTION', emboss=False)
+        row = self.layout.row(align=True)
+        title_buttons.draw(row, links.HELP_URL, links.GUIDE_URL)
 
     def draw(self, context):
         st, layout = ops.state(context), self.layout

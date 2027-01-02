@@ -526,20 +526,32 @@ def find_view(window, mx, my):
     return None, None
 
 
-def pick(context, area, region, xy):
-    """(object, slot index) under a position in a 3D View, or (None, 0). The index is None when that part of the object
-    has its material from a modifier."""
+def hits(context, area, region, xy):
+    """Everything under a position in a 3D View, front to back: (object, point, normal, material number, materials)."""
     rv3d = region.data or area.spaces.active.region_3d
     space = area.spaces.active
     origin = view3d_utils.region_2d_to_origin_3d(region, rv3d, xy)
     direction = view3d_utils.region_2d_to_vector_3d(region, rv3d, xy).normalized()
     dg = context.evaluated_depsgraph_get()
-    start = origin
-    for _ in range(64):
-        hit, at, _, face, ob, _ = context.scene.ray_cast(dg, start, direction)
+    start, step, last = origin, 0.0, None
+    for _ in range(256):
+        hit, at, normal, face, ob, _ = context.scene.ray_cast(dg, start, direction)
         if not hit:
             break
-        start = at + direction * max(1e-4, (at - origin).length * 1e-5)
+        # from far away a hit is not exact: look again from close by
+        near = at - direction * max(1e-4, (at - start).length * 1e-5)
+        if (near - start).dot(direction) > 0:
+            again = context.scene.ray_cast(dg, near, direction)
+            if again[0]:
+                hit, at, normal, face, ob, _ = again
+        # Go on just behind it. A decal lies very close to its model: a large step would jump through the front of the
+        # model and find its back. So the step starts tiny and grows only while the same face is hit again.
+        this = (ob.original, face)
+        same, last = this == last, this
+        step = step * 2 if same else max(1e-7, max(map(abs, at)) * 3e-7)
+        start = at + direction * step
+        if same:
+            continue
         ob = ob.original
         if not ob.visible_in_viewport_get(space):
             continue
@@ -549,8 +561,19 @@ def pick(context, area, region, xy):
             slot = me.polygons[face].material_index
             mats = me.materials
             if slot < len(mats) and mats[slot] and mats[slot].original.get(material.HELPER):
-                continue                # the toon outline is not the object
+                continue                # the toon outline is not the object, and a decal lies on it
+        if ob.get(material.DECAL):
+            continue
+        yield ob, at, normal, slot, mats
+
+
+def pick(context, area, region, xy):
+    """(object, slot index) under a position in a 3D View, or (None, 0). The index is None when that part of the object
+    has its material from a modifier."""
+    for ob, _, _, slot, mats in hits(context, area, region, xy):
         return ob, material.slot_of(ob, mats, slot)
+    rv3d, space = region.data or area.spaces.active.region_3d, area.spaces.active
+    origin = view3d_utils.region_2d_to_origin_3d(region, rv3d, xy)
     # clouds, hair and metaballs have no faces to hit: use their box on the screen
     best = None
     for ob in context.visible_objects:

@@ -178,6 +178,7 @@ class Wiring:
     def __init__(self, mat, image):
         self.mat = mat
         t = self.tree = mat.node_tree
+        material.solo(mat, None)
         self.gen = material.nodes_of(mat)[0]
         stack = material.top_of(mat)
         self.bsdf = principled(mat)

@@ -218,7 +218,7 @@ class _OnCurrent:
 
 
 def _can_hold(ob):
-    return ob.type in ops.TYPES and ob.data is not None and ob.is_editable and ob.data.is_editable
+    return ob.type in ops.TYPES and ob.data is not None and not ob.get(material.DECAL) and ob.is_editable and ob.data.is_editable
 
 
 class MATGEN_OT_put(_OnCurrent, bpy.types.Operator):

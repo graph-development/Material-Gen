@@ -7,7 +7,7 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 
-from . import bake, library, material, props, storage, studio
+from . import bake, library, material, props, seamless, storage, studio
 
 TYPES = {'MESH', 'CURVE', 'SURFACE', 'META', 'FONT', 'CURVES', 'POINTCLOUD', 'VOLUME'}
 
@@ -97,6 +97,8 @@ def has_faces(ob):
 
 def _same(a, b, seeds=True):
     """Two materials that came from the same preset and still look the same."""
+    if material.solo_of(a) or material.solo_of(b):
+        return False
     looks = [material.to_preset(m, "", "") for m in (a, b)]
     if not seeds:
         for look in looks:
@@ -137,7 +139,7 @@ class DropError(Exception):
 
 def drop(context, ob, slot, mat=None, preset=None):
     """Put a material (or a preset, or nothing: remove) on what is under the mouse. Returns what to tell the user."""
-    if ob.type not in TYPES or ob.data is None:
+    if ob.type not in TYPES or ob.data is None or ob.get(material.DECAL):
         raise DropError(f"'{ob.name}' cannot hold a material")
     remove = mat is None and preset is None
     in_edit = context.mode == 'EDIT_MESH' and ob in context.objects_in_mode_unique_data[:] + list(context.objects_in_mode)
@@ -189,7 +191,7 @@ class MATGEN_OT_apply(bpy.types.Operator):
         pool = context.objects_in_mode_unique_data if faces else context.selected_objects
         shared, done, replaced, skipped, count = None, set(), [], 0, 0
         for ob in pool:
-            if ob.type not in TYPES or ob.data is None:
+            if ob.type not in TYPES or ob.data is None or ob.get(material.DECAL):
                 continue
             if not (ob.is_editable and ob.data.is_editable):
                 skipped += 1
@@ -436,15 +438,19 @@ class MATGEN_OT_bake(bpy.types.Operator):
             return True
         return False
 
-    def plan(self, context):
-        """(folder, [(object, file stem)]); raises BakeError."""
-        st = context.scene.materials_gen_bake
+    @staticmethod
+    def folder(st):
         if st.folder.startswith("//") and not bpy.data.filepath:
             raise bake.BakeError("Save your .blend first, or choose another folder")
         if not st.folder.strip():
             raise bake.BakeError("Choose a folder")
         if not st.maps() and not st.orm:
             raise bake.BakeError("Choose at least one map")
+        return os.path.abspath(bpy.path.abspath(st.folder))
+
+    def plan(self, context):
+        """(folder, [(object, file stem)]); raises BakeError."""
+        folder = self.folder(context.scene.materials_gen_bake)
         jobs, taken = [], set()
         for ob in context.selected_objects:
             if bake.problem(ob):
@@ -458,7 +464,7 @@ class MATGEN_OT_bake(bpy.types.Operator):
         if not jobs:
             ob = context.object if context.object in context.selected_objects else context.selected_objects[0]
             raise bake.BakeError(f"Cannot bake '{ob.name}': {bake.problem(ob)}")
-        return os.path.abspath(bpy.path.abspath(st.folder)), jobs
+        return folder, jobs
 
     @staticmethod
     def extra(st, ob):
@@ -472,8 +478,12 @@ class MATGEN_OT_bake(bpy.types.Operator):
             self.report({'ERROR'}, str(e))
             return {'CANCELLED'}
         st = context.scene.materials_gen_bake
-        old = [n for ob, stem in jobs for n in bake.file_names(stem, st.maps() | self.extra(st, ob), st.orm, st.format).values()
-               if os.path.exists(os.path.join(folder, n))]
+        names = [n for ob, stem in jobs for n in bake.file_names(stem, st.maps() | self.extra(st, ob), st.orm, st.format).values()]
+        return self.ask(context, event, folder, names)
+
+    def ask(self, context, event, folder, names):
+        """Run now, or first ask when files would be replaced."""
+        old = [n for n in names if os.path.exists(os.path.join(folder, n))]
         if old:
             return context.window_manager.invoke_confirm(
                 self, event, title="Replace Maps", icon='WARNING', confirm_text="Replace",
@@ -538,6 +548,73 @@ class MATGEN_OT_bake(bpy.types.Operator):
             return {'CANCELLED'}
         self.report({'INFO'}, f"Baked {done} object{'s' * (done != 1)} to {folder}"
                     + (". " + "; ".join(notes) if notes else ""))
+        return {'FINISHED'}
+
+
+class MATGEN_OT_seamless(bpy.types.Operator):
+    bl_idname = "materials_gen.seamless"
+    bl_label = "Seamless Texture"
+    bl_description = ("Save the active material as square pictures that repeat without a visible seam. "
+                      "Uses the folder, size and maps above")
+    bl_options = {'REGISTER'}
+    ask = MATGEN_OT_bake.ask
+
+    @classmethod
+    def poll(cls, context):
+        if context.mode != 'OBJECT':
+            cls.poll_message_set("Go to Object Mode")
+        elif bpy.app.is_job_running('RENDER') or bpy.app.is_job_running('OBJECT_BAKE'):
+            cls.poll_message_set("Wait for the current render to finish")
+        elif active_material(context) is None:
+            cls.poll_message_set("The active object has no Material Gen material")
+        else:
+            return True
+        return False
+
+    def plan(self, context):
+        """(folder, material, file stem); raises BakeError."""
+        folder, mat = MATGEN_OT_bake.folder(context.scene.materials_gen_bake), active_material(context)
+        why = seamless.problem(mat)
+        if why:
+            raise bake.BakeError(f"Cannot use '{mat.name}': {why}")
+        return folder, mat, bake.safe_stem(mat.name) + "_Seamless"
+
+    def invoke(self, context, event):
+        try:
+            folder, _, stem = self.plan(context)
+        except bake.BakeError as e:
+            self.report({'ERROR'}, str(e))
+            return {'CANCELLED'}
+        st = context.scene.materials_gen_bake
+        return self.ask(context, event, folder, bake.file_names(stem, st.maps(), st.orm, st.format).values())
+
+    def execute(self, context):
+        st, wm = context.scene.materials_gen_bake, context.window_manager
+        wanted, ticks = st.maps(), [0]
+        maps = wanted | ({'AO', 'ROUGH', 'METAL'} if st.orm else set())
+        device = context.scene.cycles.device if hasattr(context.scene, "cycles") else 'CPU'
+        size, samples, ext, orm, directx, repeat = int(st.size), st.samples, st.format, st.orm, st.normal == 'DX', st.repeat
+
+        def step():
+            ticks[0] += 1
+            wm.progress_update(ticks[0])
+        wm.progress_begin(0, len(maps) + 3)
+        try:
+            folder, mat, stem = self.plan(context)
+            os.makedirs(folder, exist_ok=True)
+            baked, info = seamless.make(mat, maps, size, samples, repeat, directx, device, step)
+            bake.save(folder, stem, baked, bake.fit(baked, info, ext, wanted, set()), ext, orm)
+            painted = any(m.inputs["Painted"].default_value > 0 for _, m in material.layers_of(mat))
+        except (bake.BakeError, OSError, RuntimeError) as e:
+            self.report({'ERROR'}, str(e))
+            return {'CANCELLED'}
+        finally:
+            wm.progress_end()
+        x, y = info["size"]
+        covers = f"{x:.3g} m" if abs(x - y) < .005 * x else f"{x:.3g} x {y:.3g} m"
+        self.report({'WARNING' if painted else 'INFO'}, f"Saved {stem} to {folder}. It repeats every {covers}"
+                    + (f"; height range {info['height_range']:.4f}" if 'HEIGHT' in wanted else "")
+                    + (". A painted mask belongs to its model, so it is not in the picture" if painted else ""))
         return {'FINISHED'}
 
 
@@ -691,5 +768,5 @@ class MATGEN_OT_import(bpy.types.Operator, ImportHelper):
 
 classes = (MATGEN_OT_apply, MATGEN_OT_random_seed, MATGEN_OT_coords, MATGEN_OT_copy_settings,
            MATGEN_OT_reset, MATGEN_OT_update, MATGEN_OT_displacement, MATGEN_OT_subdivide,
-           MATGEN_OT_bake, MATGEN_OT_save, MATGEN_OT_delete, MATGEN_OT_export, MATGEN_OT_import)
+           MATGEN_OT_bake, MATGEN_OT_seamless, MATGEN_OT_save, MATGEN_OT_delete, MATGEN_OT_export, MATGEN_OT_import)
 register, unregister = bpy.utils.register_classes_factory(classes)

@@ -193,19 +193,33 @@ def ink_of(mod):
     return ink(mat) if mat else None
 
 
-def thickness(mod):
-    """(owner, property name) of the modifier's slider. Blender 5.2 moved these values."""
-    key = next(s.identifier for s in mod.node_group.interface.items_tree if s.item_type == 'SOCKET' and s.name == "Thickness")
+def slider(mod, name):
+    """(owner, property name) of a modifier's slider. Blender 5.2 moved these values."""
+    key = next(s.identifier for s in mod.node_group.interface.items_tree
+               if s.item_type == 'SOCKET' and s.in_out == 'INPUT' and s.name == name)
     new = getattr(mod, "properties", None)
     return (getattr(new.inputs, key), "value") if new else (mod, f'["{key}"]')
 
 
-def set_thickness(mod, value):
-    owner, name = thickness(mod)
-    if name == "value":
+def set_input(mod, name, value):
+    owner, key = slider(mod, name)
+    if key == "value":
         owner.value = value
     else:
-        mod[name[2:-2]] = value
+        mod[key[2:-2]] = value
+
+
+def get_input(mod, name):
+    owner, key = slider(mod, name)
+    return owner.value if key == "value" else mod.get(key[2:-2])
+
+
+def thickness(mod):
+    return slider(mod, "Thickness")
+
+
+def set_thickness(mod, value):
+    set_input(mod, "Thickness", value)
 
 
 class MATGEN_OT_outline(bpy.types.Operator):
@@ -222,9 +236,10 @@ class MATGEN_OT_outline(bpy.types.Operator):
         return False
 
     def execute(self, context):
+        from . import decals
         on = outline_of(context.object) is None
         for ob in {context.object, *context.selected_objects}:
-            if ob.type != 'MESH' or not ob.is_editable:
+            if ob.type != 'MESH' or not ob.is_editable or ob.get(material.DECAL):
                 continue
             old = outline_of(ob)
             if old and not on:
@@ -235,6 +250,7 @@ class MATGEN_OT_outline(bpy.types.Operator):
                 m.show_expanded = False
                 size = max(ob.dimensions) / max(1e-6, max(abs(s) for s in ob.matrix_world.to_scale()))
                 set_thickness(m, max(1e-5, size * .008))
+        decals.skip_ink()
         return {'FINISHED'}
 
 

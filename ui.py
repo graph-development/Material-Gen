@@ -1,6 +1,6 @@
 import bpy
 
-from . import bake, balls, brands, effects, layers, library, links, material, ops, storage, textures, title_buttons
+from . import bake, balls, brands, brushes, decals, effects, layers, library, links, material, ops, storage, textures, title_buttons
 from . import gt_updates
 from .generators import CATEGORIES, CLEAR, EFFECT_LIGHT, EFFECT_MAIN, MAIN, MASKS, TAG, UNUSED
 
@@ -139,6 +139,17 @@ def layer_name(index, node):
     return f"Layer {index}: {name}" if index else f"Base: {name}"
 
 
+class MATGEN_MT_copy_mask(bpy.types.Menu):
+    bl_label = "Copy Mask"
+    bl_description = "Give another layer the mask of this one"
+
+    def draw(self, context):
+        index, nodes = ops.chosen(context)[0], material.generators_in(ops.active_material(context))
+        for n in range(len(nodes) - 1, 0, -1):
+            if n != index:
+                self.layout.operator("materials_gen.mask_copy", text="To " + layer_name(n, nodes[n])).target = n
+
+
 class MATGEN_PT_layers(_MaterialPanel, bpy.types.Panel):
     surface_only = True
     bl_label = "Layers"
@@ -164,6 +175,13 @@ class MATGEN_PT_layers(_MaterialPanel, bpy.types.Panel):
         row = layout.row(align=True)
         row.operator("materials_gen.layer_add", icon='ADD').mask = 'NOISE'
         row.operator("materials_gen.layer_replace", icon='UV_SYNC_SELECT')
+        if len(nodes) > 1:
+            row = layout.row(align=True)
+            solo = material.solo_of(mat) is not None
+            row.operator("materials_gen.layer_solo", icon='SOLO_ON' if solo else 'SOLO_OFF', depress=solo)
+            sub = row.row(align=True)
+            sub.enabled = mix is not None and len(nodes) > 2
+            sub.menu("MATGEN_MT_copy_mask", icon='COPYDOWN')
         if mix is None:
             return
 
@@ -176,6 +194,10 @@ class MATGEN_PT_layers(_MaterialPanel, bpy.types.Panel):
         if kind == 'PAINTED':
             if context.mode == 'PAINT_TEXTURE':
                 box.operator("materials_gen.mask_done", icon='CHECKMARK')
+                grid = box.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
+                for key, (label, _) in brushes.KINDS.items():
+                    grid.operator("materials_gen.mask_brush", text=label, depress=key == brushes.active(context)).kind = key
+                box.prop(*brushes.size(context), text="Size")
             else:
                 box.operator("materials_gen.mask_paint", icon='BRUSH_DATA')
             if material.mask_node(mat, mix):
@@ -336,6 +358,35 @@ class MATGEN_PT_effects(_MaterialPanel, bpy.types.Panel):
                 col.prop(ink, "default_value", text="Ink")
 
 
+class MATGEN_PT_decals(_Panel, bpy.types.Panel):
+    bl_label = "Decals"
+    bl_options = {'DEFAULT_CLOSED'}
+
+    def draw(self, context):
+        layout, ob = self.layout, context.object
+        row = layout.row()
+        row.scale_y = 1.3
+        row.operator("materials_gen.decal_add", text="Your Image", icon='FILE_IMAGE').kind = 'IMAGE'
+        grid = layout.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
+        for key, (label, _) in decals.KINDS.items():
+            grid.operator("materials_gen.decal_add", text=label).kind = key
+        mod = decals.modifier(ob) if decals.is_decal(ob) else None
+        if mod is None:
+            return
+        row = layout.row(align=True)
+        row.prop(ob, "name", text="", icon='IMAGE_DATA')
+        row.operator("materials_gen.decal_delete", text="", icon='TRASH')
+        layout.operator("materials_gen.decal_move", text="Move", icon='ARROW_LEFTRIGHT')
+        col = layout.column()
+        col.use_property_split = True
+        for name in ("Size", "Turn", "Lift"):
+            col.prop(*effects.slider(mod, name), text=name)
+        look = decals.shader(ob)
+        if look:
+            for name in decals.LOOK:
+                col.prop(look.inputs[name], "default_value", text=name)
+
+
 class MATGEN_PT_tools(_Panel, bpy.types.Panel):
     bl_label = "More Tools"
     bl_options = {'DEFAULT_CLOSED'}
@@ -403,6 +454,12 @@ class MATGEN_PT_bake(_Panel, bpy.types.Panel):
         big = layout.row()
         big.scale_y = 1.4
         big.operator("materials_gen.bake", icon='RENDER_STILL')
+        layout.separator()
+        col = layout.column()
+        col.use_property_split = True
+        col.use_property_decorate = False
+        col.prop(st, "repeat")
+        layout.operator("materials_gen.seamless", icon='TEXTURE')
 
 
 class MATGEN_PT_presets(_Panel, bpy.types.Panel):
@@ -423,6 +480,6 @@ class MATGEN_PT_presets(_Panel, bpy.types.Panel):
 
 
 classes = (MATGEN_PT_browser, MATGEN_PT_options, MATGEN_PT_brand, MATGEN_PT_brand_pick, MATGEN_PT_adjust, MATGEN_PT_finish,
-           MATGEN_PT_layers, MATGEN_PT_mask, MATGEN_PT_weathering, MATGEN_PT_effects, MATGEN_PT_displacement,
+           MATGEN_MT_copy_mask, MATGEN_PT_layers, MATGEN_PT_mask, MATGEN_PT_weathering, MATGEN_PT_effects, MATGEN_PT_displacement, MATGEN_PT_decals,
            MATGEN_PT_tools, MATGEN_PT_presets, MATGEN_PT_textures, MATGEN_PT_bake, MATGEN_PT_manager)
 register, unregister = bpy.utils.register_classes_factory(classes)

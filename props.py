@@ -1,5 +1,5 @@
 import bpy
-from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatVectorProperty, IntProperty, PointerProperty, StringProperty
+from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty, StringProperty
 
 from . import bake, brands, library
 from .generators import CATEGORIES
@@ -149,6 +149,8 @@ class MATGEN_PG_bake(bpy.types.PropertyGroup):
     ])
     samples: IntProperty(name="Samples", min=1, max=1024, default=8,
                          description="Higher gives cleaner worn edges, grime and AO, but takes longer")
+    repeat: FloatProperty(name="Repeat Size", subtype='DISTANCE', min=.01, soft_max=20, max=1000, default=2.0,
+                          description="How much of the material one seamless picture shows. Tiles and fabrics use the nearest whole number of repeats")
     use_result: BoolProperty(name="Apply Baked Material", default=False,
                              description="Replace the live material on the object with one that uses the baked images")
     map_COLOR: BoolProperty(name="Base Color", default=True)

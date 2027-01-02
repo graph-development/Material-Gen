@@ -5,7 +5,7 @@ import numpy as np
 from bpy.app.handlers import persistent
 from bpy.props import BoolProperty, EnumProperty, IntProperty
 
-from . import bake, library, material, ops
+from . import bake, brushes, library, material, ops
 from .generators import MASKS, MAX_LAYERS, VOLUMES
 
 IS_MASK = "materials_gen_mask"
@@ -110,6 +110,9 @@ class MATGEN_OT_layer_select(_Layers, bpy.types.Operator):
 
     def execute(self, context):
         ops.state(context).layer = self.index
+        mat = ops.active_material(context)
+        if material.solo_of(mat):
+            material.solo(mat, ops.chosen(context)[1])
         return {'FINISHED'}
 
 
@@ -142,6 +145,17 @@ class MATGEN_OT_layer_move(_OnLayer, bpy.types.Operator):
             return {'CANCELLED'}
         material.move_layer(mat, index - 1, other - 1)
         ops.state(context).layer = other
+        return {'FINISHED'}
+
+
+class MATGEN_OT_layer_solo(_Layers, bpy.types.Operator):
+    bl_idname = "materials_gen.layer_solo"
+    bl_label = "Solo"
+    bl_description = "Show only the chosen layer, over the whole object. Click again to see all layers"
+
+    def execute(self, context):
+        mat = ops.active_material(context)
+        material.solo(mat, None if material.solo_of(mat) else ops.chosen(context)[1])
         return {'FINISHED'}
 
 
@@ -178,6 +192,47 @@ class MATGEN_OT_mask_type(_OnLayer, bpy.types.Operator):
 
     def execute(self, context):
         material.set_values(ops.chosen(context)[2], mask_values(self.kind))
+        return {'FINISHED'}
+
+
+class MATGEN_OT_mask_copy(_OnLayer, bpy.types.Operator):
+    bl_idname = "materials_gen.mask_copy"
+    bl_label = "Copy Mask"
+    bl_description = "Show that layer in the same places as this one"
+    target: IntProperty()
+
+    def execute(self, context):
+        mat, (index, top, mix) = ops.active_material(context), ops.chosen(context)
+        stack = material.layers_of(mat)
+        if not 1 <= self.target <= len(stack) or self.target == index:
+            return {'CANCELLED'}
+        if context.mode == 'PAINT_TEXTURE':
+            bpy.ops.object.mode_set(mode='OBJECT')
+        keep_strokes()
+        other, blend = stack[self.target - 1]
+        values = material.get_values(mix)
+        material.set_values(blend, {k: values[k] for k in (*MASKS, "Coverage", "Softness", "Breakup", "Mask Scale", "Reach", "Invert") if k in values})
+        material.set_values(other, {"Seed": top.inputs["Seed"].default_value})        # the same random patches
+        tex, old = material.mask_node(mat, mix), material.mask_node(mat, blend)
+        if tex and tex.image:
+            image = tex.image.copy()
+            image.name = f"{mat.name} Mask"
+            if old is None:
+                nodes = mat.node_tree.nodes
+                old, coord = nodes.new('ShaderNodeTexImage'), nodes.new('ShaderNodeUVMap')
+                old.label = "Painted mask"
+                old[material.ROLE], old[material.ORDER] = "mask", blend[material.ORDER]
+                coord.location = (blend.location.x - 600, -1200)
+                mat.node_tree.links.new(coord.outputs[0], old.inputs[0])
+            gone, old.image = old.image, image
+            if tex.inputs[0].is_linked and old.inputs[0].is_linked:
+                a, b = tex.inputs[0].links[0].from_node, old.inputs[0].links[0].from_node
+                if a.type == b.type == 'UVMAP':
+                    b.uv_map = a.uv_map
+            if gone and gone.users == 0:
+                bpy.data.images.remove(gone)
+            material.rewire(mat)
+        ops.state(context).layer = self.target
         return {'FINISHED'}
 
 
@@ -263,14 +318,16 @@ class MATGEN_OT_mask_paint(_OnLayer, bpy.types.Operator):
         except bake.BakeError as e:
             self.report({'ERROR'}, f"Cannot paint here: {e}")
             return {'CANCELLED'}
-        if new:
+        if brushes.prepare() or new:
             _step()             # without it Blender 4.2 loses the strokes with an undo
         mat.node_tree.nodes.active = tex
         settings = context.scene.tool_settings
         settings.image_paint.mode = 'IMAGE'
         settings.image_paint.canvas = tex.image
         bpy.ops.object.mode_set(mode='TEXTURE_PAINT')
-        unified = getattr(settings.image_paint, "unified_paint_settings", None) or settings.unified_paint_settings
+        brushes.begin(context)
+        brushes.use(context, brushes.active(context))
+        unified = brushes.unified(context)
         for target in (unified, settings.image_paint.brush):
             if target and hasattr(target, "secondary_color"):
                 target.color, target.secondary_color = (1, 1, 1), (0, 0, 0)
@@ -288,6 +345,7 @@ class MATGEN_OT_mask_done(bpy.types.Operator):
         return context.mode == 'PAINT_TEXTURE'
 
     def execute(self, context):
+        brushes.finish(context)
         bpy.ops.object.mode_set(mode='OBJECT')
         pack_masks()
         _loose.clear()          # this operator makes an undo step
@@ -423,6 +481,7 @@ def _before_undo(*_):
 @persistent
 def _after_undo(*_):
     _compare()
+    brushes.again(bpy.context)
 
 
 @persistent
@@ -433,6 +492,7 @@ def _before_redo(*_):
 @persistent
 def _after_redo(*_):
     _compare()
+    brushes.again(bpy.context)
 
 
 HANDLERS = (("save_pre", _before_save), ("undo_pre", _before_undo), ("redo_pre", _before_redo),
@@ -445,7 +505,7 @@ def _listen():
 
 
 classes = (MATGEN_OT_layer_add, MATGEN_OT_layer_select, MATGEN_OT_layer_remove, MATGEN_OT_layer_move,
-           MATGEN_OT_layer_replace, MATGEN_OT_mask_type, MATGEN_OT_mask_paint, MATGEN_OT_mask_done, MATGEN_OT_mask_fill)
+           MATGEN_OT_layer_solo, MATGEN_OT_layer_replace, MATGEN_OT_mask_copy, MATGEN_OT_mask_type, MATGEN_OT_mask_paint, MATGEN_OT_mask_done, MATGEN_OT_mask_fill)
 _register, _unregister = bpy.utils.register_classes_factory(classes)
 
 

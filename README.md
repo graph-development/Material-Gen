@@ -20,6 +20,11 @@ Free and open source (GPL) · Blender 4.2+ · Windows, macOS, Linux
 - Sliders for color, scale, roughness and detail, and one button for a new pattern
 - Edge wear, dust, grime and real displacement that keeps sharp edges whole
 - Mix up to three layers on a base, with masks for edges, crevices, facing up, or painted by hand
+- **Wear brushes:** paint scratches, chips, splashes and dirt exactly where you want them
+
+**Decals**
+- Put your logo, a sticker or a sign on any model. It follows the mouse, and you can move, turn and resize it later
+- Each decal has its own shine, wear and fading. Six signs and labels are included
 
 **Your own colors**
 - **Brand Colors:** save a client's hex codes once, then use them on any material in every project
@@ -32,6 +37,7 @@ Free and open source (GPL) · Blender 4.2+ · Windows, macOS, Linux
 
 **For production**
 - **Bake Maps:** save materials as image files for games and other programs
+- **Seamless Texture:** save any material as a square picture that repeats without a seam
 - **Quick Texture Setup:** build a material from a set of image textures, with Anti-Tile against repeating patterns
 - **My Presets:** save your own materials and share them as a ZIP
 - **Clean Up Project:** find duplicate and unused materials
@@ -43,7 +49,7 @@ Free and open source (GPL) · Blender 4.2+ · Windows, macOS, Linux
 
 ## Install
 
-1. Download `Material_Gen_v1.2.3.zip` from the [latest release](https://github.com/graph-development/Material-Gen/releases/latest). **Don't unzip it.**
+1. Download `Material_Gen_v1.3.0.zip` from the [latest release](https://github.com/graph-development/Material-Gen/releases/latest). **Don't unzip it.**
 2. In Blender: **Edit › Preferences › Get Extensions › ⌄ (top right) › Install from Disk…**
 3. Choose the ZIP. In the 3D view, press **N** and click the **Material Gen** tab.
 

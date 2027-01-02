@@ -22,6 +22,8 @@ FROM_PRESET, FROM_INDEX = "mg_preset", "mg_index"   # where a generator's values
 DELETED = "materials_gen_deleted"          # hidden, and gone in a moment: see remove()
 _wait = []
 last_build = 0.0
+SOLO = "mg_solo"                                    # on the generator node of a layer that is shown alone
+DECAL = "materials_gen_decal"              # marks the objects of decals.py: no material goes on them
 HELPER = "materials_gen_helper"            # marks materials that belong to a tool, such as the toon outline
 CHAIN = [n for n, _ in gen.SURFACE] + ["Height", "Relief"]
 PRINCIPLED = {"Transmission": "Transmission Weight", "Coat": "Coat Weight",
@@ -227,6 +229,23 @@ def mask_node(mat, mix):
     return _with_role(mat, "mask").get(mix[ORDER])
 
 
+def solo_of(mat):
+    """The generator node that is shown alone, or None."""
+    return next((g for g in generators_in(mat) if g.get(SOLO)), None)
+
+
+def solo(mat, node):
+    """Show only this layer, or with None all of them again."""
+    if node is None and solo_of(mat) is None:
+        return
+    for g in generators_in(mat):
+        if g == node:
+            g[SOLO] = True
+        elif SOLO in g:
+            del g[SOLO]
+    rewire(mat)
+
+
 def top_of(mat):
     """The node whose outputs describe the finished stack, before weathering."""
     layers = layers_of(mat)
@@ -294,6 +313,7 @@ def rewire(mat):
             tree.links.new(mask.outputs[0], mix.inputs["Paint Mask"])
             mask.location = (top.location.x, -1200)
         below = mix
+    below = solo_of(mat) or below
     g.location = (-620 - 300 * len(layers), 0)
     for name, _ in gen.SURFACE:
         join(below.outputs[name], w.inputs[name])
@@ -321,6 +341,7 @@ def rewire(mat):
 def add_layer(mat, entry, preset_id="", index=0):
     """Put a material on top of the stack. entry: {name, generator, inputs, mix}."""
     tree = mat.node_tree
+    solo(mat, None)
     order = max([m[ORDER] for _, m in layers_of(mat)], default=0) + 1
     top = _group(tree, entry["generator"], entry["name"], (0, 0))
     mix = _group(tree, 'MIX', "Mix: " + entry["name"], (0, 0))
@@ -334,6 +355,7 @@ def add_layer(mat, entry, preset_id="", index=0):
 
 
 def remove_layer(mat, index):
+    solo(mat, None)
     top, mix = layers_of(mat)[index]
     mask = mask_node(mat, mix)
     below = layers_of(mat)[index - 1][1] if index else nodes_of(mat)[0]
